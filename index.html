@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rapor Komisyonu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Rapor Değerlendirme Komisyonu</title>
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#ffffff; --ink:#1d2433; --muted:#5d6678; --line:#ddd6c8;
+  --navy:#1f3a5f; --navy2:#2c5282;
+  --hata:#c0392b; --hata-bg:#fde8e6; --uyari:#b7791f; --uyari-bg:#fdf3dc;
+  --oneri:#2b6cb0; --oneri-bg:#e3eefb; --bilgi:#5d6678; --bilgi-bg:#eceef2; --ok:#2f855a; --ok-bg:#e3f4ea;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+header.top{background:var(--navy);color:#fff;padding:14px 18px calc(14px);padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header.top .seal{width:42px;height:42px;border-radius:50%;border:2px solid #d9c38a;display:flex;align-items:center;justify-content:center;font-weight:700;color:#d9c38a;font-family:Georgia,serif;flex:none}
+header.top h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+header.top .sub{font-size:12.5px;opacity:.8}
+header.top .grow{flex:1;min-width:0}
+header.top .acts{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.gold{background:#d9c38a;border-color:#d9c38a;color:#1f3a5f;font-weight:600}
+.btn:disabled{opacity:.5}
+header.top .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.drop{border:2px dashed #b9ae97;border-radius:var(--radius);padding:34px 18px;text-align:center;background:#fbfaf6}
+.drop.over{background:#efe9da}
+.drop h2{margin:6px 0 6px;font-size:20px}
+.drop p{color:var(--muted);margin:6px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px;text-align:left}
+.opts label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;min-height:44px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;position:sticky;top:70px;z-index:20;background:var(--bg);padding-top:6px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;white-space:nowrap;min-height:42px}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.08);font-size:12px;margin-left:6px}
+.tab.on .n{background:rgba(255,255,255,.25)}
+.hidden{display:none!important}
+.verdict{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.stamp{width:150px;height:150px;border-radius:50%;border:5px double currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Georgia,serif;transform:rotate(-8deg);flex:none;padding:10px}
+.stamp b{font-size:15px;line-height:1.15}
+.stamp .sc{font-size:34px;font-weight:700;margin:4px 0}
+.stamp.red{color:var(--hata)} .stamp.amber{color:var(--uyari)} .stamp.green{color:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(90px,1fr));gap:10px;flex:1;min-width:280px}
+.kpi{border-radius:10px;padding:12px;border:1px solid var(--line)}
+.kpi .v{font-size:28px;font-weight:700}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi.hata{background:var(--hata-bg);border-color:#f3c3bd}.kpi.hata .v{color:var(--hata)}
+.kpi.uyari{background:var(--uyari-bg);border-color:#f0dca8}.kpi.uyari .v{color:var(--uyari)}
+.kpi.oneri{background:var(--oneri-bg);border-color:#bcd4f2}.kpi.oneri .v{color:var(--oneri)}
+.kpi.bilgi{background:var(--bilgi-bg)}.kpi.bilgi .v{color:var(--bilgi)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin-top:14px;font-size:14px}
+.meta div span{color:var(--muted)}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.catrow{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.dots{display:flex;gap:6px;font-size:13px}
+.dot{padding:2px 8px;border-radius:999px;font-weight:600}
+.dot.hata{background:var(--hata-bg);color:var(--hata)}.dot.uyari{background:var(--uyari-bg);color:var(--uyari)}.dot.oneri{background:var(--oneri-bg);color:var(--oneri)}.dot.bilgi{background:var(--bilgi-bg);color:var(--bilgi)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;min-height:38px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.flist{display:flex;flex-direction:column;gap:8px}
+.fi{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--bilgi);border-radius:10px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.fi.hata{border-left-color:var(--hata)}.fi.uyari{border-left-color:var(--uyari)}.fi.oneri{border-left-color:var(--oneri)}
+.fi.dis{opacity:.45}
+.fi .sev{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.fi .t{font-weight:600}
+.fi .d{color:var(--muted);font-size:14px;margin-top:3px}
+.fi .loc{font-size:12px;color:var(--muted);margin-top:4px}
+.fi q{font-style:normal;background:#f6f3ec;padding:0 4px;border-radius:4px}
+.sevtag.hata{background:var(--hata-bg);color:var(--hata)}.sevtag.uyari{background:var(--uyari-bg);color:var(--uyari)}.sevtag.oneri{background:var(--oneri-bg);color:var(--oneri)}.sevtag.bilgi{background:var(--bilgi-bg);color:var(--bilgi)}
+/* doc view */
+.docwrap{background:#e9e5dc;border-radius:var(--radius);padding:18px;overflow:auto}
+.page{background:#fff;max-width:820px;margin:0 auto;padding:48px 56px;box-shadow:0 2px 14px rgba(0,0,0,.12);font-family:"Times New Roman",Times,serif;font-size:16px;line-height:1.45;color:#111}
+.pp{position:relative;margin:0 0 8px;padding:2px 4px;border-radius:4px;white-space:pre-wrap;word-wrap:break-word;min-height:1.2em}
+.pp.just{text-align:justify}.pp.center{text-align:center}.pp.right{text-align:right}
+.pp.head{font-weight:normal}
+.pp.flag{box-shadow:inset 4px 0 0 var(--bilgi);background:#fafafa}
+.pp.flag.hata{box-shadow:inset 4px 0 0 var(--hata);background:#fff7f6}
+.pp.flag.uyari{box-shadow:inset 4px 0 0 var(--uyari);background:#fffbf1}
+.pp.flag.oneri{box-shadow:inset 4px 0 0 var(--oneri);background:#f7fbff}
+.pp.flash{animation:fl 1.6s ease}
+@keyframes fl{0%{background:#ffe58a}100%{}}
+.badge{text-indent:0;white-space:nowrap;line-height:1.4;position:absolute;right:-6px;top:-8px;font-family:-apple-system,"Segoe UI",sans-serif;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;color:#fff;cursor:pointer;z-index:2;border:2px solid #fff}
+.badge.hata{background:var(--hata)}.badge.uyari{background:var(--uyari)}.badge.oneri{background:var(--oneri)}.badge.bilgi{background:var(--bilgi)}
+mark{background:none;color:inherit;cursor:pointer;border-radius:2px;padding:0 1px}
+mark.hata{background:rgba(192,57,43,.16);border-bottom:2px solid var(--hata)}
+mark.uyari{background:rgba(214,158,46,.2);border-bottom:2px solid var(--uyari)}
+mark.oneri{background:rgba(43,108,176,.12);border-bottom:2px dashed var(--oneri)}
+mark.bilgi{background:rgba(93,102,120,.1);border-bottom:2px dotted var(--bilgi)}
+.dtable{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:14px}
+.dtable td{border:1px solid #999;vertical-align:top;padding:3px 5px}
+.dtable .pp{margin:0;white-space:pre-wrap}
+.pnum{text-indent:0;white-space:nowrap;position:absolute;left:-42px;top:3px;font-family:-apple-system,sans-serif;font-size:10px;color:#aaa;width:34px;text-align:right}
+.region{font-family:-apple-system,sans-serif;font-size:11px;color:#8a7f69;text-transform:uppercase;letter-spacing:.8px;margin:18px 0 6px;border-top:1px dashed #d8cfbd;padding-top:6px}
+/* sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top-left-radius:18px;border-top-right-radius:18px;box-shadow:0 -8px 30px rgba(0,0,0,.25);max-height:62vh;overflow:auto;padding:16px 20px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease}
+.sheet.open{transform:none;visibility:visible}
+.sheet:not(.open){visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+.sheet .grab{width:44px;height:5px;border-radius:5px;background:#ccc;margin:0 auto 10px}
+.sheet h3{margin:6px 0 8px;font-size:18px}
+.sheet .row{margin:10px 0}
+.sheet .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:3px}
+.sheet .box{background:#f7f5ef;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sheet .box.fix{background:var(--ok-bg);border-color:#b9dfc8}
+.sheet .box.ref{background:#f2f0fb;border-color:#d8d2f0;font-size:14px}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sheet .multi{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.2);z-index:55}
+/* outline */
+.ol{list-style:none;margin:0;padding:0}
+.ol li{padding:9px 10px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center;cursor:pointer}
+.ol li .num{font-weight:700;color:var(--navy);min-width:56px}
+.ol li.l2{padding-left:30px}.ol li.l3{padding-left:52px}.ol li.l4{padding-left:74px}
+.ol li .st{margin-left:auto;font-size:12px}
+.struct{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sbox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;background:#fff}
+.sbox.ok{border-color:#b9dfc8;background:var(--ok-bg)}
+.sbox.miss{border-color:#f3c3bd;background:var(--hata-bg)}
+.sbox.ord{border-color:#f0dca8;background:var(--uyari-bg)}
+/* checklist */
+.cl h3{font-size:16px;margin:18px 0 8px;color:var(--navy)}
+.cl label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#fff;cursor:pointer}
+.cl input{width:22px;height:22px;flex:none;margin-top:1px}
+.cl label.done{background:var(--ok-bg);border-color:#b9dfc8}
+.cl small{display:block;color:var(--muted);margin-top:2px}
+.note{font-size:13px;color:var(--muted)}
+.err{background:var(--hata-bg);color:var(--hata);border:1px solid #f3c3bd;border-radius:10px;padding:12px;margin-top:12px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(0,0,0,.15);border-top-color:var(--navy);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:700px){.page{padding:26px 18px}.kpis{grid-template-columns:repeat(2,1fr)}.pnum{display:none}header.top .sub{display:none}}
+@media print{
+  header.top,.tabs,.sheet,.scrim,#upload,.filters,.noprint{display:none!important}
+  body{background:#fff}.card{border:none}
+  .fi{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="seal">RDK</div>
+  <div class="grow">
+    <h1>Rapor Değerlendirme Komisyonu</h1>
+    <div class="sub">Raporlama Rehberi esaslı çevrimdışı rapor denetimi</div>
+  </div>
+  <div class="acts">
+    <button class="btn hidden" id="btnNew" title="Yeni rapor">Yeni Rapor</button>
+    <button class="btn hidden" id="btnExport" title="Değerlendirme tutanağını indir">Tutanak</button>
+  </div>
+</header>
+
+<main>
+  <section id="upload">
+    <div class="card">
+      <div class="drop" id="drop">
+        <div style="font-size:42px">📄</div>
+        <h2>Raporunuzu komisyona sunun</h2>
+        <p>Word (.docx) dosyasını seçin. Dosya cihazınızdan dışarı çıkmaz; tüm değerlendirme internetsiz yapılır.</p>
+        <input type="file" id="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">
+        <button class="btn pri" id="btnPick">Rapor Seç (.docx)</button>
+        <div class="opts">
+          <div><label>Rapor türü</label>
+            <select id="optType">
+              <option value="auto">Otomatik tespit</option>
+              <option value="VIR">Vergi İnceleme Raporu (tarhiyat/ceza)</option>
+              <option value="KABUL">Vergi İnceleme Raporu (Kabul)</option>
+              <option value="IADE">Vergi İnceleme Raporu (İade)</option>
+              <option value="VTR">Vergi Tekniği Raporu</option>
+              <option value="VSR">Vergi Suçu Raporu</option>
+              <option value="GOR">Görüş ve Öneri Raporu</option>
+            </select></div>
+          <div><label>Mükellef</label>
+            <select id="optMuk">
+              <option value="auto">Otomatik tespit</option>
+              <option value="GV">Gerçek kişi (Gelir Vergisi) — "Mükellef", "takvim yılı"</option>
+              <option value="KV">Kurum (Kurumlar Vergisi) — "Mükellef Kurum", "hesap dönemi"</option>
+            </select></div>
+          <div><label>Ayrıntı düzeyi</label>
+            <select id="optLvl">
+              <option value="all">Tümü (öneriler dahil)</option>
+              <option value="main">Yalnız hata ve uyarılar</option>
+            </select></div>
+        </div>
+        <div id="upErr" class="err hidden"></div>
+        <div id="upBusy" class="hidden" style="margin-top:14px"><span class="spin"></span> Komisyon raporu inceliyor…</div>
+      </div>
+      <p class="note" style="margin-top:12px">Komisyon; yazı tipi ve punto, başlık yazımı ve numaralandırma, bölüm yapısı, sayfa numarası (1/25 biçimi), çerçeve, paragraf düzeni, tablolarda hizalama, kısaltmalar, "Mükellef / Mükellef Kurum" ve "takvim yılı / hesap dönemi" kullanımı, unvan yazımı, alıntıların italik yazımı, ek atıfları, TDK yazım hataları, noktalama, tekrarlar, giriş ve sonuç bölümlerinin asgari içeriği ile kontrol listesindeki elle doğrulanacak hususları değerlendirir.</p>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="ozet">Özet</button>
+      <button class="tab" data-t="bulgu">Bulgular<span class="n" id="nB">0</span></button>
+      <button class="tab" data-t="doc">Rapor Görünümü</button>
+      <button class="tab" data-t="bas">Başlıklar ve Yapı</button>
+      <button class="tab" data-t="kl">Kontrol Listesi<span class="n" id="nK">0</span></button>
+    </div>
+
+    <div id="p-ozet"></div>
+    <div id="p-bulgu" class="hidden">
+      <div class="filters" id="fSev"></div>
+      <div class="filters" id="fCat"></div>
+      <div class="flist" id="flist"></div>
+    </div>
+    <div id="p-doc" class="hidden">
+      <div class="filters noprint">
+        <span class="note" style="align-self:center">Renkli işaretlere ya da paragraf rozetlerine dokunun; açıklama kutusu açılır.</span>
+      </div>
+      <div class="docwrap"><div class="page" id="docv"></div></div>
+    </div>
+    <div id="p-bas" class="hidden"></div>
+    <div id="p-kl" class="hidden"></div>
+  </section>
+</main>
+
+<div class="scrim hidden" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Rapor Değerlendirme Komisyonu — çevrimdışı rapor denetim uygulaması
+   Dayanak: VDK Raporlama Rehberi (Ağustos/2022) ve Resmî Yazışmalarda
+   Uygulanacak Usul ve Esaslar Hakkında Yönetmelik (Rehber 2.1.3.1 son bent)
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const up=s=>s.toLocaleUpperCase('tr-TR'), low=s=>s.toLocaleLowerCase('tr-TR');
+const SEVS=['hata','uyari','oneri','bilgi'];
+const SEVN={hata:'Hata',uyari:'Uyarı',oneri:'Öneri',bilgi:'Bilgi'};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- ZIP / INFLATE ---------------- */
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('Dosya geçerli bir Word (.docx) dosyası değil. Eski biçimli (.doc) dosyaları Word\'de "Farklı Kaydet → .docx" ile dönüştürünüz.');
+  const n=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const files={};
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),xlen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(u8.subarray(off+46,off+46+nlen));files[name]={method,csize,lho};off+=46+nlen+xlen+clen;
+  }
+  return{names:Object.keys(files),has:n=>!!files[n],async text(name){
+    const f=files[name];if(!f)return null;const ln=dv.getUint16(f.lho+26,true),lx=dv.getUint16(f.lho+28,true),st=f.lho+30+ln+lx;
+    const data=u8.subarray(st,st+f.csize);let out;
+    if(f.method===0)out=data;else if(f.method===8)out=await inflate(data);else throw new Error('Desteklenmeyen sıkıştırma');
+    return new TextDecoder('utf-8').decode(out);}};
+}
+async function inflate(data){
+  if(typeof DecompressionStream!=='undefined'){
+    try{const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}catch(e){}
+  }
+  return tinf(data);
+}
+function tinf(src){ // RFC1951 (puff tabanlı) — eski tarayıcılar için yedek
+  let pos=0,bb=0,bc=0;const out=[];
+  const gb=()=>{if(!bc){if(pos>=src.length)throw new Error('inflate');bb=src[pos++];bc=8}const b=bb&1;bb>>=1;bc--;return b};
+  const bits=n=>{let v=0;for(let i=0;i<n;i++)v|=gb()<<i;return v};
+  const build=L=>{const count=new Uint16Array(16),offs=new Uint16Array(16),sym=new Uint16Array(L.length);for(const l of L)count[l]++;count[0]=0;for(let i=1;i<16;i++)offs[i]=offs[i-1]+count[i-1];L.forEach((l,i)=>{if(l)sym[offs[l]++]=i});return{count,sym}};
+  const dec=h=>{let code=0,first=0,index=0;for(let len=1;len<16;len++){code|=gb();const c=h.count[len];if(code-c<first)return h.sym[index+(code-first)];index+=c;first+=c;first<<=1;code<<=1}throw new Error('inflate')};
+  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  let fl=null,fd=null;let last=0;
+  do{last=gb();const type=bits(2);
+    if(type===0){bc=0;const len=src[pos]|(src[pos+1]<<8);pos+=4;for(let i=0;i<len;i++)out.push(src[pos++]);continue}
+    let lh,dh;
+    if(type===1){if(!fl){const L=[];for(let i=0;i<288;i++)L.push(i<144?8:i<256?9:i<280?7:8);fl=build(L);fd=build(new Array(30).fill(5))}lh=fl;dh=fd}
+    else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],cl=new Array(19).fill(0);
+      for(let i=0;i<nc;i++)cl[ord[i]]=bits(3);const ch=build(cl);const L=[];
+      while(L.length<nl+nd){const s=dec(ch);if(s<16)L.push(s);else if(s===16){const p=L[L.length-1];let r=3+bits(2);while(r--)L.push(p)}else if(s===17){let r=3+bits(3);while(r--)L.push(0)}else{let r=11+bits(7);while(r--)L.push(0)}}
+      lh=build(L.slice(0,nl));dh=build(L.slice(nl))}
+    for(;;){const s=dec(lh);if(s<256)out.push(s);else if(s===256)break;else{const li=s-257;const len=LB[li]+bits(LE[li]);const di=dec(dh);const d=DB[di]+bits(DE[di]);let st=out.length-d;for(let i=0;i<len;i++)out.push(out[st+i])}}
+  }while(!last);
+  return new Uint8Array(out);
+}
+
+/* ---------------- XML yardımcıları ---------------- */
+const pX=t=>t?new DOMParser().parseFromString(t,'application/xml'):null;
+const ch=(el,n)=>{if(!el)return null;for(const c of el.children)if(c.nodeName===n)return c;return null};
+const chs=(el,n)=>el?[...el.children].filter(c=>c.nodeName===n):[];
+const at=(el,a)=>el?el.getAttribute(a):null;
+const onoff=e=>{if(!e)return undefined;const v=at(e,'w:val');return!(v==='0'||v==='false'||v==='none'||v==='off')};
+
+/* ---------------- DOCX ayrıştırma ---------------- */
+async function parseDocx(buf){
+  const z=await unzip(buf);
+  const docXml=await z.text('word/document.xml');if(!docXml)throw new Error('word/document.xml bulunamadı. Dosya bozuk olabilir.');
+  const D={paras:[],tables:[],sections:[],footnotes:[],headers:[],footers:[],hasComments:false,tracked:false,raw:docXml};
+  // tema yazı tipleri
+  const TH={major:'Calibri Light',minor:'Calibri'};
+  const th=pX(await z.text('word/theme/theme1.xml'));
+  if(th){const mj=th.getElementsByTagName('a:majorFont')[0],mn=th.getElementsByTagName('a:minorFont')[0];
+    if(mj){const l=mj.getElementsByTagName('a:latin')[0];if(l)TH.major=at(l,'typeface')}
+    if(mn){const l=mn.getElementsByTagName('a:latin')[0];if(l)TH.minor=at(l,'typeface')}}
+  const readR=r=>{const o={};if(!r)return o;
+    const f=ch(r,'w:rFonts');if(f){const a=at(f,'w:ascii')||at(f,'w:hAnsi');const t=at(f,'w:asciiTheme')||at(f,'w:hAnsiTheme');if(a)o.font=a;else if(t)o.font=t.startsWith('major')?TH.major:TH.minor}
+    const sz=ch(r,'w:sz');if(sz)o.sz=+at(sz,'w:val')/2;
+    for(const[t,k]of[['w:b','b'],['w:i','i'],['w:caps','caps'],['w:strike','strike'],['w:vanish','vanish']]){const v=onoff(ch(r,t));if(v!==undefined)o[k]=v}
+    const u=ch(r,'w:u');if(u){const v=at(u,'w:val');o.u=!!v&&v!=='none'}
+    const c=ch(r,'w:color');if(c)o.color=at(c,'w:val');
+    const hl=ch(r,'w:highlight');if(hl&&at(hl,'w:val')!=='none')o.hl=at(hl,'w:val');
+    const sh=ch(r,'w:shd');if(sh){const fi=at(sh,'w:fill');if(fi&&fi!=='auto'&&up(fi)!=='FFFFFF')o.shd=fi}
+    const va=ch(r,'w:vertAlign');if(va)o.va=at(va,'w:val');
+    const rs=ch(r,'w:rStyle');if(rs)o.rStyle=at(rs,'w:val');
+    if(ch(r,'w:rPrChange'))D.tracked=true;
+    return o};
+  const readP=p=>{const o={};if(!p)return o;
+    const j=ch(p,'w:jc');if(j)o.jc=at(j,'w:val');
+    const ind=ch(p,'w:ind');if(ind){const fl=at(ind,'w:firstLine'),hg=at(ind,'w:hanging'),l=at(ind,'w:left')??at(ind,'w:start');if(fl!=null)o.first=+fl;if(hg!=null)o.first=-(+hg);if(l!=null)o.left=+l}
+    const sp=ch(p,'w:spacing');if(sp){const b=at(sp,'w:before'),a=at(sp,'w:after'),ln=at(sp,'w:line');if(b!=null)o.before=+b;if(a!=null)o.after=+a;if(ln!=null){o.line=+ln;o.lineRule=at(sp,'w:lineRule')||'auto'}}
+    const ol=ch(p,'w:outlineLvl');if(ol)o.outline=+at(ol,'w:val');
+    const ps=ch(p,'w:pStyle');if(ps)o.pStyle=at(ps,'w:val');
+    const np=ch(p,'w:numPr');if(np){const id=ch(np,'w:numId'),il=ch(np,'w:ilvl');if(id)o.numId=at(id,'w:val');if(il)o.ilvl=+at(il,'w:val')}
+    const fp=ch(p,'w:framePr');if(fp)o.frameAlign=at(fp,'w:xAlign');
+    if(ch(p,'w:pPrChange'))D.tracked=true;
+    return o};
+  // stiller
+  const STY={};let defP=null;const DEF={r:{font:'Times New Roman',sz:10},p:{}};
+  const sx=pX(await z.text('word/styles.xml'));
+  if(sx){const dd=sx.getElementsByTagName('w:docDefaults')[0];
+    if(dd){const rd=dd.getElementsByTagName('w:rPrDefault')[0],pd=dd.getElementsByTagName('w:pPrDefault')[0];
+      if(rd)Object.assign(DEF.r,readR(ch(rd,'w:rPr')));if(pd)Object.assign(DEF.p,readP(ch(pd,'w:pPr')))}
+    for(const s of sx.getElementsByTagName('w:style')){const id=at(s,'w:styleId');const nm=ch(s,'w:name');const bo=ch(s,'w:basedOn');
+      STY[id]={id,type:at(s,'w:type'),name:nm?at(nm,'w:val'):id,basedOn:bo?at(bo,'w:val'):null,r:readR(ch(s,'w:rPr')),p:readP(ch(s,'w:pPr'))};
+      if(at(s,'w:type')==='paragraph'&&(at(s,'w:default')==='1'||at(s,'w:default')==='true'))defP=id}}
+  const memo={};
+  const res=id=>{if(!id||!STY[id])return{r:{},p:{}};if(memo[id])return memo[id];memo[id]={r:{},p:{}};const s=STY[id];const b=s.basedOn?res(s.basedOn):{r:{},p:{}};
+    const o={r:Object.assign({},b.r,s.r),p:Object.assign({},b.p,s.p)};delete o.p.pStyle;memo[id]=o;return o};
+  D.styles=STY;
+  // numaralandırma
+  const ABS={},NUMS={},CNT={};
+  const nx=pX(await z.text('word/numbering.xml'));
+  if(nx){for(const a of nx.getElementsByTagName('w:abstractNum')){const lv={};for(const l of chs(a,'w:lvl')){const il=+at(l,'w:ilvl');const f=ch(l,'w:numFmt'),t=ch(l,'w:lvlText'),s=ch(l,'w:start');lv[il]={fmt:f?at(f,'w:val'):'decimal',text:t?at(t,'w:val'):'',start:s?+at(s,'w:val'):1}}ABS[at(a,'w:abstractNumId')]=lv}
+    for(const n of nx.getElementsByTagName('w:num')){const a=ch(n,'w:abstractNumId');NUMS[at(n,'w:numId')]=a?at(a,'w:val'):null}}
+  const roman=n=>{const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let r='';for(const[a,b]of v)while(n>=a){r+=b;n-=a}return r};
+  const fmtN=(n,f)=>f==='lowerLetter'?String.fromCharCode(96+((n-1)%26)+1):f==='upperLetter'?String.fromCharCode(64+((n-1)%26)+1):f==='lowerRoman'?low(roman(n)):f==='upperRoman'?roman(n):String(n);
+  const numLabel=(numId,il)=>{const a=NUMS[numId];const lv=a!=null?ABS[a]:null;if(!lv||!lv[il])return'';const L=lv[il];if(L.fmt==='bullet'||L.fmt==='none')return L.fmt==='bullet'?'•':'';
+    const key=a;CNT[key]=CNT[key]||{};const c=CNT[key];c[il]=(c[il]==null?L.start:c[il]+1);for(const k in c)if(+k>il)delete c[k];
+    for(let k=0;k<il;k++)if(c[k]==null)c[k]=lv[k]?lv[k].start:1;
+    return L.text.replace(/%(\d)/g,(m,d)=>{const k=+d-1;return fmtN(c[k]??1,lv[k]?lv[k].fmt:'decimal')})};
+  // gövde
+  const doc=pX(docXml);const body=doc.getElementsByTagName('w:body')[0];
+  if(D.raw.indexOf('<w:ins ')>=0||D.raw.indexOf('<w:del ')>=0)D.tracked=true;
+  if(D.raw.indexOf('commentReference')>=0||z.has('word/comments.xml'))D.hasComments=D.raw.indexOf('commentReference')>=0;
+  const P=D.paras;
+  const parsePara=(p,ctx)=>{
+    const ppEl=ch(p,'w:pPr');const dir=readP(ppEl);const sid=dir.pStyle||defP;const st=res(sid);
+    const pp=Object.assign({},DEF.p,st.p,dir);
+    const o={idx:P.length,text:'',runs:[],pp,styleId:sid,styleName:(STY[sid]||{}).name||sid||'',table:ctx.table,top:ctx.top,row:ctx.row,col:ctx.col,fn:[]};
+    const add=(t,r)=>{if(!t)return;o.runs.push({t,s:o.text.length,e:o.text.length+t.length,font:r.font,sz:r.sz,b:!!r.b,i:!!r.i,u:!!r.u,caps:!!r.caps,color:r.color,hl:r.hl||r.shd,va:r.va,vanish:!!r.vanish});o.text+=t};
+    const walkR=n=>{for(const c of n.children){const nn=c.nodeName;
+      if(nn==='w:r'){const rd=readR(ch(c,'w:rPr'));const rs=rd.rStyle?res(rd.rStyle).r:{};const ef=Object.assign({},DEF.r,st.r,rs,rd);
+        for(const k of c.children){const kn=k.nodeName;
+          if(kn==='w:t')add(k.textContent,ef);else if(kn==='w:tab')add('\t',ef);
+          else if(kn==='w:br'||kn==='w:cr'){if(at(k,'w:type')==='page')o.pageBreak=true;else add(' ',ef)}
+          else if(kn==='w:noBreakHyphen')add('-',ef);
+          else if(kn==='w:footnoteReference')o.fn.push(at(k,'w:id'));
+          else if(kn==='w:drawing'||kn==='w:pict'||kn==='w:object')o.image=true;
+          else if(kn==='w:lastRenderedPageBreak')o.lrpb=true;}}
+      else if(nn==='w:hyperlink'||nn==='w:smartTag'||nn==='w:fldSimple'||nn==='w:customXml'||nn==='w:bdo'||nn==='w:dir')walkR(c);
+      else if(nn==='w:ins'||nn==='w:moveTo'){D.tracked=true;walkR(c)}
+      else if(nn==='w:del'||nn==='w:moveFrom')D.tracked=true;
+      else if(nn==='w:sdt'){const sc=ch(c,'w:sdtContent');if(sc)walkR(sc)}}};
+    walkR(p);
+    o.label=(pp.numId&&pp.numId!=='0')?numLabel(pp.numId,pp.ilvl||0):'';
+    const sp=ppEl?ch(ppEl,'w:sectPr'):null;if(sp)D.sections.push({el:sp,lastPara:o.idx});
+    // paragraf işareti biçimi (boş paragraf yazı tipi için)
+    if(!o.runs.length){const mr=ppEl?readR(ch(ppEl,'w:rPr')):{};o.markR=Object.assign({},DEF.r,st.r,mr)}
+    return o};
+  const walk=(cont,ctx)=>{for(const el of cont.children){const n=el.nodeName;
+    if(n==='w:p')P.push(parsePara(el,ctx));
+    else if(n==='w:tbl'){const t={id:D.tables.length,rows:[],first:P.length,nested:ctx.table!=null};D.tables.push(t);const c2={...ctx,table:t.id,top:ctx.top??t.id};
+      chs(el,'w:tr').forEach((tr,ri)=>{const row=[];chs(tr,'w:tc').forEach((tc,ci)=>{const s=P.length;walk(tc,{...c2,row:ri,col:ci});row.push({s,e:P.length})});t.rows.push(row)});t.last=P.length-1}
+    else if(n==='w:sdt'){const c=ch(el,'w:sdtContent');if(c)walk(c,ctx)}
+    else if(n==='w:customXml')walk(el,ctx)}};
+  walk(body,{table:null,top:null});
+  const bsp=ch(body,'w:sectPr');if(bsp)D.sections.push({el:bsp,lastPara:P.length-1});
+  // ilişkiler
+  const rels={};const rx=pX(await z.text('word/_rels/document.xml.rels'));
+  if(rx)for(const r of rx.getElementsByTagName('Relationship'))rels[at(r,'Id')]=at(r,'Target');
+  const hfCache={};
+  const readHF=async(target,kind)=>{const path='word/'+target.replace(/^\/?word\//,'');if(hfCache[path])return hfCache[path];
+    const x=pX(await z.text(path));const info={path,kind,text:'',fields:[],image:false,pageParas:[]};
+    if(x){info.text=[...x.getElementsByTagName('w:t')].map(t=>t.textContent).join('');
+      info.image=x.getElementsByTagName('w:drawing').length+x.getElementsByTagName('w:pict').length>0;
+      for(const p of x.getElementsByTagName('w:p')){let instr=[...p.getElementsByTagName('w:instrText')].map(t=>t.textContent).join(' ');
+        for(const fs of p.getElementsByTagName('w:fldSimple'))instr+=' '+at(fs,'w:instr');
+        if(/\bPAGE\b|\bNUMPAGES\b|\bSECTIONPAGES\b/.test(instr)){const ppEl=ch(p,'w:pPr');const dir=readP(ppEl);const st=res(dir.pStyle);const pp=Object.assign({},st.p,dir);
+          // sekme ile ortalama tespiti
+          let txtBefore='';for(const r of p.getElementsByTagName('w:r')){if(r.getElementsByTagName('w:fldChar').length||r.getElementsByTagName('w:instrText').length)break;for(const k of r.children){if(k.nodeName==='w:tab')txtBefore+='\t';if(k.nodeName==='w:t')txtBefore+=k.textContent}}
+          const ptxt=[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('');
+          info.pageParas.push({instr,jc:pp.jc,frame:pp.frameAlign,tabs:(txtBefore.match(/\t/g)||[]).length,text:ptxt})}
+        info.fields.push(instr)}}
+    hfCache[path]=info;return info};
+  for(const s of D.sections){const el=s.el;s.hdr=[];s.ftr=[];
+    for(const h of chs(el,'w:headerReference')){const t=rels[at(h,'r:id')];if(t)s.hdr.push({type:at(h,'w:type'),info:await readHF(t,'header')})}
+    for(const f of chs(el,'w:footerReference')){const t=rels[at(f,'r:id')];if(t)s.ftr.push({type:at(f,'w:type'),info:await readHF(t,'footer')})}
+    const pg=ch(el,'w:pgSz');s.w=pg?+at(pg,'w:w'):null;s.h=pg?+at(pg,'w:h'):null;s.orient=pg?at(pg,'w:orient'):null;
+    const m=ch(el,'w:pgMar');s.mar=m?{top:+at(m,'w:top'),bottom:+at(m,'w:bottom'),left:+at(m,'w:left'),right:+at(m,'w:right')}:null;
+    s.borders=!!ch(el,'w:pgBorders');s.titlePg=onoff(ch(el,'w:titlePg'))===true}
+  D.allHF=Object.values(hfCache);
+  // dipnotlar
+  const fx=pX(await z.text('word/footnotes.xml'));
+  if(fx)for(const f of fx.getElementsByTagName('w:footnote')){const ty=at(f,'w:type');if(ty==='separator'||ty==='continuationSeparator'||ty==='continuationNotice')continue;
+    D.footnotes.push({id:at(f,'w:id'),text:[...f.getElementsByTagName('w:t')].map(t=>t.textContent).join('')})}
+  return D;
+}
+
+/* ---------------- KURAL TABANI ---------------- */
+const REF={
+  yazi:'Raporlama Rehberi 2.1.3.1 — Yazım Kuralları Yönünden Kontrol',
+  sayfa:'Raporlama Rehberi 2.1.3.2 — Sayfa Yapısı ve Numaralandırılması',
+  sekil:'Raporlama Rehberi 2.1.2 — Şekil Standartları',
+  vir:'Raporlama Rehberi 2.1.5.1.1 — Vergi İnceleme Raporu (VİR)',
+  kabul:'Raporlama Rehberi 2.1.5.1.2 — VİR (Kabul)',
+  iade:'Raporlama Rehberi 2.1.5.1.3 — VİR (İade)',
+  vtr:'Raporlama Rehberi 2.1.5.2 — Vergi Tekniği Raporu',
+  vsr:'Raporlama Rehberi 2.1.5.3 — Vergi Suçu Raporu',
+  gor:'Raporlama Rehberi 2.1.5.4 — Görüş ve Öneri Raporu',
+  gizlilik:'Raporlama Rehberi 2.1.3.4 — Gizlilik Derecesi Verilmesi',
+  resmi:'Resmî Yazışmalarda Uygulanacak Usul ve Esaslar Hk. Yönetmelik (Rehberde hüküm olmayan hâllerde uygulanır — Rehber 2.1.3.1 son bent)',
+  tdk:'Raporlama Rehberi 2.1.3.1 — "Raporlar TDK yazım kuralları (imla kılavuzu) ile güncel Türkçe sözlük esas alınarak yazılır."'
+};
+const STRUCT={
+  VIR:{ad:'Vergi İnceleme Raporu',ref:REF.vir,sec:[['GİRİŞ'],['USUL İNCELEMELERİ'],['HESAP İNCELEMELERİ'],['ELEŞTİRİLEN HUSUSLAR'],['SONUÇ']]},
+  KABUL:{ad:'Vergi İnceleme Raporu (Kabul)',ref:REF.kabul,sec:[['GİRİŞ'],['USUL İNCELEMELERİ'],['HESAP İNCELEMELERİ'],['YAPILAN İNCELEME VE TESPİTLER'],['DEĞERLENDİRME'],['SONUÇ']]},
+  IADE:{ad:'Vergi İnceleme Raporu (İade)',ref:REF.iade,sec:[['GİRİŞ'],['USUL İNCELEMELERİ'],['HESAP İNCELEMELERİ'],['YAPILAN İNCELEME VE TESPİTLER','ELEŞTİRİLEN HUSUSLAR'],['DEĞERLENDİRME'],['YAPILACAK İŞLEMLER'],['SONUÇ']]},
+  VTR:{ad:'Vergi Tekniği Raporu',ref:REF.vtr,sec:[['GİRİŞ'],['YAPILAN İNCELEME VE TESPİTLER'],['İLGİLİ MEVZUAT'],['DEĞERLENDİRME'],['SONUÇ']]},
+  VSR:{ad:'Vergi Suçu Raporu',ref:REF.vsr,sec:[['GİRİŞ'],['SUÇUN UNSURLARI'],['SUÇU İŞLEYENLER'],['SONUÇ']]},
+  GOR:{ad:'Görüş ve Öneri Raporu',ref:REF.gor,sec:[['GİRİŞ'],['YAPILAN ARAŞTIRMA VE TESPİTLER'],['DEĞERLENDİRME'],['SONUÇ']]}
+};
+const KNOWN_L1=new Set(['GİRİŞ','USUL İNCELEMELERİ','HESAP İNCELEMELERİ','ELEŞTİRİLEN HUSUSLAR','SONUÇ','YAPILAN İNCELEME VE TESPİTLER','DEĞERLENDİRME','YAPILACAK İŞLEMLER','İLGİLİ MEVZUAT','SUÇUN UNSURLARI','SUÇU İŞLEYENLER','YAPILAN ARAŞTIRMA VE TESPİTLER','EK DİZİNİ','RAPOR EK DİZİNİ']);
+// Rehberin kendi şablon başlıkları (ikinci ve sonraki alt başlıkta her kelime büyük yazılmış olsa da uyarı verilmez)
+const STD_SUB=['resen takdir nedeni','resen takdir verileri','konuya ilişkin mevzuat','değerlendirme','yapılacak işlemler','ikmalen tarhiyat konusu matrah farkı','usulsüzlük','özel usulsüzlük','tespit edilen kazanç farkı','tespit edilen vergi farkı','ilgili mevzuat','disiplin yönünden sorumluluk','mali sorumluluk','cezai sorumluluk'];
+const CONNECT=new Set(['ve','ile','veya','ya','da','de','ki','için','göre','ait','olarak','dair','ilişkin','yönünden','itibarıyla','kapsamında','hakkında','gibi','bir','olan','edilen','ilgili','vb.','vs.','ve/veya']);
+const L='(?<![\\p{L}\\p{N}])',R='(?![\\p{L}\\p{N}])';
+const cap1=w=>'['+up(w[0])+w[0]+']'+w.slice(1).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+');
+// [yanlış, doğru, önem, sonek-serbest?]
+const SPELL=[
+ ['herkez','herkes','uyari'],['yanlız','yalnız','uyari'],['yalnış','yanlış','uyari'],['birşey','bir şey','uyari'],['hiçbirşey','hiçbir şey','uyari'],['herşey','her şey','uyari'],
+ ['pekçok','pek çok','uyari'],['bir çok','birçok','uyari',1],['bir kaç','birkaç','uyari'],['hiç bir','hiçbir','uyari',1],['her hangi','herhangi','uyari',1],['herhangibir','herhangi bir','uyari'],
+ ['yada','ya da','uyari'],['veyada','veya','uyari'],['malesef','maalesef','uyari'],['tesbit','tespit','uyari',1],['orjinal','orijinal','uyari',1],['klavuz','kılavuz','uyari',1],
+ ['laboratuar','laboratuvar','uyari',1],['müracat','müracaat','uyari',1],['rasgele','rastgele','uyari'],['itibariyle','itibarıyla','uyari'],['itibari ile','itibarıyla','uyari'],['itibarı ile','itibarıyla','oneri'],
+ ['sözkonusu','söz konusu','uyari'],['farket','fark et','uyari',1],['kontrolu','kontrolü','uyari'],['protokolu','protokolü','uyari'],['hergün','her gün','uyari'],['herzaman','her zaman','uyari'],
+ ['herbir','her bir','uyari'],['şöyleki','şöyle ki','uyari'],['yanısıra','yanı sıra','uyari'],['aksi taktirde','aksi takdirde','uyari'],['taktir','takdir','uyari',1],['müsade','müsaade','uyari',1],
+ ['mütevazi','mütevazı','oneri'],['yönetmenlik','yönetmelik','uyari',1],['proğram','program','uyari',1],['muhattap','muhatap','uyari',1],['mükkellef','mükellef','uyari',1],['mükelef','mükellef','uyari',1],
+ ['müfetiş','müfettiş','uyari',1],['tahakuk','tahakkuk','uyari',1],['bir takım','birtakım','uyari'],['bilimum','bilumum','uyari'],['şuanda','şu anda','uyari'],['yinede','yine de','uyari'],
+ ['birsürü','bir sürü','uyari'],['hiçkimse','hiç kimse','uyari'],['herkesce','herkesçe','uyari'],['eşortaklı','eş ortaklı','oneri'],['acaba',null,0],
+ ['mezkur','mezkûr','oneri',1],['şikayet','şikâyet','oneri',1],['imkan','imkân','oneri',1],['ikametgah','ikametgâh','oneri',1],['kağıt','kâğıt','oneri',1],['dahil','dâhil','oneri',1],
+ ['tetkikat','tetkikat',0],['v.s.','vb.','oneri'],['v.b.','vb.','oneri'],['vs.','vb.','oneri'],['vb','vb.',0]
+].filter(x=>x[1]&&x[2]);
+const INFORMAL=['bence','sanırım','galiba','herhalde','maalesef','ne yazık ki','falan','filan','bayağı','epey','açıkçası','tabii ki'];
+const REDUP=new Set(['bir','ayrı','sıra','tek','yıl','ay','gün','kalem','dönem','kat','iki','üç','birer','ikişer','adım','madde','zaman','yavaş','hızlı','zaman','türlü','çeşit','belge','fatura']);
+const ABBR_EXEMPT=new Set(['TL','TC','T','AŞ','A','LTD','ŞTİ','NO','VE','VB','VS','KG','KM','LT','M','CM','MM','PDF','CD','DVD','USB','TEL','FAX','E','ADET','KDV\'Lİ','II','III','IV','VI','VII','VIII','IX','XI','XII','HİZMETE','ÖZEL','GİZLİ','EK','MD','OK','YTL','USD','EUR','EURO','ABD','TCMB']);
+
+/* ---------------- ANALİZ ---------------- */
+function analyze(D,opt){
+  const P=D.paras,F=[];let fid=0;
+  const add=f=>{f.id=++fid;F.push(f);return f};
+  const T=p=>p.text;
+  const wc=s=>(s.match(/[\p{L}\p{N}]+/gu)||[]).length;
+  const letters=s=>(s.match(/\p{L}/gu)||[]);
+  const isUpperText=s=>{const l=letters(s);if(l.length<3)return false;const u=l.filter(c=>c===up(c)&&c!==low(c)).length;return u/l.length>0.9};
+  const boldRatio=p=>{let t=0,b=0;for(const r of p.runs){const n=r.t.replace(/\s/g,'').length;t+=n;if(r.b)b+=n}return t?b/t:0};
+  const italRatio=(p,s,e)=>{let t=0,b=0;for(const r of p.runs){const a=Math.max(r.s,s),z=Math.min(r.e,e);if(z>a){const seg=r.t.slice(a-r.s,z-r.s).replace(/\s/g,'').length;t+=seg;if(r.i)b+=seg}}return t?b/t:1};
+
+  /* ---- 1. başlık tespiti ---- */
+  const NUMRE=/^\s*(\d{1,2}(?:\s*\.\s*\d{1,2})*)(\.?)\s*[-–)]?(?:\s+|(?=\p{Lu}))(\S.*)$/u;
+  for(const p of P){
+    p.full=((p.label&&p.label!=='•')?p.label+' ':'')+p.text.replace(/\s+/g,' ').trim();
+    if(p.table!=null||!p.text.trim())continue;
+    const m=NUMRE.exec(p.full);const sh=/heading|başlık|baslik/i.test(p.styleName)||(p.pp.outline!=null&&p.pp.outline<9);
+    const br=boldRatio(p);
+    if(m){const title=m[3].trim(),w=wc(title);const listLike=/[.;,]$/.test(title)&&br<0.5&&!sh;
+      if(!listLike&&w<=20&&(sh||br>=0.5||(w<=8&&/^\p{Lu}/u.test(title)))){
+        p.head={num:m[1].replace(/\s/g,''),dot:m[2]==='.'||/\.$/.test(m[1]),title,level:m[1].replace(/\s/g,'').split('.').length,auto:!!p.label,br}}}
+    else{const nt=up(p.full).replace(/[:.]$/,'').trim();
+      if(KNOWN_L1.has(nt)&&wc(nt)<=6)p.head={num:null,dot:false,title:p.full.replace(/[:.]$/,''),level:1,auto:false,br,unnumbered:true}}
+  }
+  const heads=P.filter(p=>p.head);
+  const firstHead=heads.length?heads[0].idx:0;
+  // bölgeler: kapak (front), gövde, ek dizini, imza
+  let ekIdx=-1;for(const p of P){if(p.table==null&&/^(RAPOR\s+)?EK\s+(DİZİNİ|LİSTESİ)/u.test(up(p.full||''))&&p.idx>firstHead){ekIdx=p.idx;break}}
+  const bodyEnd=ekIdx>=0?ekIdx:P.length;
+  // imza satırları
+  const sig=new Set();
+  for(let i=bodyEnd-1,k=0;i>firstHead&&k<25;i--,k++){const p=P[i];if(!p.text.trim())continue;if(/Vergi\s+(Baş)?[Mm]üfettiş/u.test(p.text)&&wc(p.text)<=6&&!/[.;:]\s*$/.test(p.text.trim())){sig.add(i);if(i>0&&P[i-1].text.trim()&&wc(P[i-1].text)<=5)sig.add(i-1)}}
+  for(const p of P){p.region=p.idx<firstHead?'front':(p.idx>=bodyEnd?'ek':(sig.has(p.idx)?'sig':'body'))}
+  const bodyP=P.filter(p=>p.region==='body'&&p.table==null&&!p.head&&p.text.trim());
+  const ctxOf=i=>{let h=null;for(const x of heads){if(x.idx<=i)h=x;else break}return h?((h.head.num?h.head.num+' ':'')+h.head.title):(P[i]&&P[i].region==='front'?'Kapak / ön kısım':'')};
+  const snip=(p,s,e)=>p.text.slice(s,e);
+
+  /* ---- 2. rapor ve mükellef türü ---- */
+  const L1=heads.filter(h=>h.head.level===1);
+  const L1n=L1.map(h=>up(h.head.title).replace(/\s+/g,' ').replace(/[:.]$/,'').trim());
+  const allText=P.map(p=>p.text).join('\n');const frontText=P.filter(p=>p.region==='front').map(p=>p.text).join(' ');
+  let type=opt.type;const tscore={};
+  for(const k in STRUCT){let s=0;for(const alts of STRUCT[k].sec)if(alts.some(a=>L1n.some(n=>n.includes(a))))s+=1;s-=Math.abs(STRUCT[k].sec.length-L1n.length)*0.3;tscore[k]=s}
+  const ft=up(frontText+' '+P.slice(0,40).map(p=>p.text).join(' '));
+  if(/VERGİ TEKNİĞİ RAPORU/.test(ft))tscore.VTR+=2;if(/VERGİ SUÇU RAPORU/.test(ft))tscore.VSR+=2;if(/GÖRÜŞ VE ÖNERİ/.test(ft))tscore.GOR+=2;
+  if(/\(\s*KABUL\s*\)/.test(ft))tscore.KABUL+=2;if(/\(\s*İADE\s*\)/.test(ft))tscore.IADE+=2;if(/VERGİ İNCELEME RAPORU/.test(ft))tscore.VIR+=1;
+  if(L1n.some(n=>n.includes('ELEŞTİRİLEN HUSUSLAR'))&&!L1n.some(n=>n.includes('YAPILACAK İŞLEMLER')))tscore.VIR+=0.6;
+  let autoType=Object.keys(tscore).sort((a,b)=>tscore[b]-tscore[a])[0];
+  if(type==='auto')type=autoType;
+  const isKV=/Kurumlar Vergisi|A\.\s?Ş\.|Anonim Şirketi|Limited Şirketi|Ltd\.\s?Şti|Kooperatif|Mükellef Kurum/iu.test(allText.slice(0,15000));
+  const isGV=/Gelir Vergisi|Basit Usul|İşletme Hesabı|Serbest Meslek Kazanc/iu.test(allText.slice(0,15000));
+  let muk=opt.muk;if(muk==='auto')muk=isKV?'KV':(isGV?'GV':'?');
+
+  /* ---- 3. sayfa yapısı ---- */
+  const S=D.sections;const sec0=S[S.length-1]||{};
+  if(S.some(s=>s.borders))add({sev:'hata',cat:'Sayfa yapısı',title:'Çerçeveli sayfa formatı kullanılmış',msg:'Raporda sayfa kenarlığı (çerçeve) tanımlı. Rehbere göre raporda çerçeveli sayfa formatı kullanılmaz.',fix:'Word → Tasarım → Sayfa Kenarlıkları → "Yok" seçiniz.',ref:REF.sayfa});
+  const allF=S.flatMap(s=>s.ftr.map(f=>f.info)),allH=S.flatMap(s=>s.hdr.map(h=>h.info));
+  const fPage=allF.flatMap(f=>f.pageParas),hPage=allH.flatMap(h=>h.pageParas);
+  if(!fPage.length&&!hPage.length)add({sev:'hata',cat:'Sayfa yapısı',title:'Sayfa numarası bulunmuyor',msg:'Altbilgide otomatik sayfa numarası alanı tespit edilemedi. Raporun ilk sayfasından (kapak hariç) son sayfasına kadar (ek dizini ve ekler hariç) sayfa numarası verilmelidir.',fix:'Ekle → Sayfa Numarası → Sayfanın Altı → Ortada; biçimi "1/25" olacak şekilde: { PAGE } / { NUMPAGES }',ref:REF.sayfa});
+  else{
+    if(!fPage.length&&hPage.length)add({sev:'hata',cat:'Sayfa yapısı',title:'Sayfa numarası sayfanın üstünde',msg:'Sayfa numarası üstbilgiye konmuş. Rehbere göre sayfa numaraları sayfanın altında, ortada yer alır.',fix:'Numarayı altbilgiye taşıyınız (Ekle → Sayfa Numarası → Sayfanın Altı → Ortada).',ref:REF.sayfa});
+    const pp=fPage.length?fPage:hPage;
+    if(!pp.some(x=>/\b(NUMPAGES|SECTIONPAGES)\b/.test(x.instr))&&!allF.some(f=>f.fields.some(x=>/NUMPAGES|SECTIONPAGES/.test(x))))add({sev:'hata',cat:'Sayfa yapısı',title:'Toplam sayfa sayısı gösterilmiyor',msg:'Sayfa numarası her sayfada raporun toplam sayfa adedini de gösterecek şekilde (1/25, 2/25 … 25/25) yazılmalıdır. Altbilgide yalnız sayfa numarası alanı var.',fix:'Altbilgiyi { PAGE } / { NUMPAGES } biçimine getiriniz. (Ek dizini/ekler ayrı bölümdeyse SECTIONPAGES kullanılabilir.)',ref:REF.sayfa});
+    else{const x=pp.find(q=>/\b(NUMPAGES|SECTIONPAGES)\b/.test(q.instr))||pp[0];const t=(x.text||'');
+      if(/sayfa|of|\(|-/i.test(t)&&!/^\s*\/?\s*$/.test(t.replace(/\d/g,'')))add({sev:'oneri',cat:'Sayfa yapısı',title:'Sayfa numarası biçimi',msg:'Sayfa numarası alanında "'+t+'" gibi ek metin bulunuyor. Rehber örneği yalın "1/25" biçimindedir.',fix:'Yalnızca { PAGE }/{ NUMPAGES } bırakınız.',ref:REF.sayfa})}
+    const cen=pp.some(x=>x.jc==='center'||x.frame==='center'||(x.tabs===1&&x.jc!=='right'&&x.jc!=='end'));
+    if(!cen)add({sev:'hata',cat:'Sayfa yapısı',title:'Sayfa numarası ortalanmamış',msg:'Sayfa numaraları her sayfanın altında ortada yer almalıdır. Mevcut hizalama: '+(pp[0].jc||'sol')+'.',fix:'Altbilgideki numara paragrafını "Ortala" yapınız.',ref:REF.sayfa})}
+  const hfNames=[...allH,...allF];
+  if(hfNames.some(h=>/Vergi\s+(Baş)?Müfettiş|Müfettiş Yardımcısı/iu.test(h.text)))add({sev:'hata',cat:'Sayfa yapısı',title:'Üst/altbilgide isim-unvan var',msg:'Raporun her sayfasına isim ve unvan yazılmaz. Üstbilgi veya altbilgide "Vergi Müfettişi" ibaresi tespit edildi.',fix:'Üst/altbilgideki isim ve unvanı kaldırınız; isim-unvan yalnızca sonuç bölümünden sonra yer alır.',ref:REF.yazi});
+  if(allH.some(h=>h.image)||allF.some(h=>h.image))add({sev:'uyari',cat:'Sayfa yapısı',title:'Üst/altbilgide görsel (amblem?) var',msg:'VDK amblemi kapak hariç diğer sayfalarda kullanılmaz. Üst veya altbilgide resim/logo bulunuyor.',fix:'Logo kapakta kalacaksa kapak için "Farklı İlk Sayfa" seçeneğini kullanınız; diğer sayfalardan kaldırınız.',ref:REF.yazi});
+  if(sec0.w&&sec0.h){const w=Math.min(sec0.w,sec0.h),h=Math.max(sec0.w,sec0.h);if(Math.abs(w-11906)>120||Math.abs(h-16838)>120)add({sev:'uyari',cat:'Sayfa yapısı',title:'Kâğıt boyutu A4 değil',msg:'Sayfa boyutu '+(w/567).toFixed(1)+' × '+(h/567).toFixed(1)+' cm. Raporlar A4 (21 × 29,7 cm) düzenlenir.',fix:'Düzen → Boyut → A4.',ref:REF.resmi})}
+  if(S.some(s=>s.orient==='landscape'))add({sev:'bilgi',cat:'Sayfa yapısı',title:'Yatay sayfa bölümü var',msg:'Raporda yatay yönlendirilmiş bölüm bulunuyor. Geniş tablolar için kabul edilebilir; sayfa numarasının yatay sayfalarda da altta ortada göründüğünü kontrol ediniz.',ref:REF.sayfa});
+  if(sec0.mar){const m=sec0.mar,cm=v=>(v/567).toFixed(2).replace('.',',');const bad=['top','left','right','bottom'].filter(k=>m[k]<700||m[k]>1700);
+    add({sev:bad.length?'oneri':'bilgi',cat:'Sayfa yapısı',title:'Kenar boşlukları',msg:'Üst '+cm(m.top)+' cm · Alt '+cm(m.bottom)+' cm · Sol '+cm(m.left)+' cm · Sağ '+cm(m.right)+' cm.'+(bad.length?' Bazı kenar boşlukları olağan aralığın (1,25–3 cm) dışında.':'')+' Rehberde kenar boşluğu düzenlenmemiştir; Resmî Yazışma Yönetmeliğine göre yazı alanı üst, sol ve sağ kenardan 1,5 cm boşluk bırakılarak düzenlenir. VDKBİS şablonunu kullanıyorsanız şablon değerlerini koruyunuz.',ref:REF.resmi})}
+  if(D.tracked)add({sev:'hata',cat:'Belge temizliği',title:'İzlenen değişiklikler kabul edilmemiş',msg:'Belgede izlenen değişiklik (ekleme/silme) kayıtları var. Rapor bu hâliyle sisteme yüklenirse silinen metinler görünebilir.',fix:'Gözden Geçir → Kabul Et → Tüm Değişiklikleri Kabul Et; ardından İzlemeyi Kapat.',ref:REF.sekil});
+  if(D.hasComments)add({sev:'hata',cat:'Belge temizliği',title:'Raporda açıklama (yorum) kalmış',msg:'Belgede Word açıklamaları bulunuyor.',fix:'Gözden Geçir → Sil → Belgedeki Tüm Açıklamaları Sil.',ref:REF.sekil});
+  const gz=/HİZMETE ÖZEL|ÇOK GİZLİ|KİŞİYE ÖZEL|(?<!\p{L})GİZLİ(?!\p{L})/u;
+  if(!gz.test(up(allText))&&!hfNames.some(h=>gz.test(up(h.text))))add({sev:'oneri',cat:'Şekil',title:'Gizlilik derecesi görülmedi',msg:'Raporlara Gizlilik Dereceli Belgelerde Uygulanacak Usul ve Esaslar Hakkında Yönetmelik hükümleri doğrultusunda gizlilik derecesi verilir. Rapor metninde/üstbilgide gizlilik ibaresi bulunamadı (VDKBİS kapağında veriliyorsa dikkate almayınız).',ref:REF.gizlilik});
+
+  /* ---- 4. yazı tipi ve punto ---- */
+  const fc={};const nf=f=>(f||'').trim();
+  for(const p of P){if(p.region==='front')continue;for(const r of p.runs){if(!r.t.trim()||r.vanish)continue;const k=nf(r.font);fc[k]=(fc[k]||0)+r.t.length}}
+  const docFont=Object.keys(fc).sort((a,b)=>fc[b]-fc[a])[0]||'Times New Roman';
+  const okFont=f=>/^times new roman$/i.test(f)||/^arial$/i.test(f);
+  const expSz=/^arial$/i.test(docFont)?11:12;
+  if(!okFont(docFont))add({sev:'hata',cat:'Yazı tipi ve punto',title:'Yazı tipi uygun değil: '+docFont,msg:'Raporun ağırlıklı yazı tipi "'+docFont+'". Elektronik ortamda hazırlanan belgelerde "Times New Roman" veya "Arial" yazı tipi kullanılır.',fix:'Tümünü seçip (Ctrl+A) yazı tipini Times New Roman 12 punto (veya Arial 11) yapınız; "Normal" stilini de güncelleyiniz.',ref:REF.yazi});
+  const fontParas=[],szParas=[],tSzParas=[],hlParas=[],colParas=[];
+  for(const p of P){if(p.region==='front'||p.region==='ek')continue;
+    const bad=[],sz=[],hl=[],col=[];
+    for(const r of p.runs){if(!r.t.trim()||r.vanish)continue;
+      if(nf(r.font)!==docFont)bad.push(r);
+      if(r.va!=='superscript'&&r.va!=='subscript'&&r.sz){if(p.table==null){if(Math.abs(r.sz-expSz)>0.01)sz.push(r)}else if(r.sz>expSz+0.01||r.sz<7)sz.push(r)}
+      if(r.hl)hl.push(r);if(r.color&&!/^(auto|000000)$/i.test(r.color))col.push(r)}
+    const rng=a=>a.map(r=>[r.s,r.e]);
+    if(bad.length)fontParas.push({p:p.idx,ranges:rng(bad),fonts:[...new Set(bad.map(r=>nf(r.font)||'(tanımsız)'))]});
+    if(sz.length)(p.table==null?szParas:tSzParas).push({p:p.idx,ranges:rng(sz),sizes:[...new Set(sz.map(r=>r.sz))]});
+    if(hl.length)hlParas.push({p:p.idx,ranges:rng(hl)});if(col.length)colParas.push({p:p.idx,ranges:rng(col),c:col[0].color})}
+  for(const x of fontParas.slice(0,60))add({sev:'hata',cat:'Yazı tipi ve punto',title:'Farklı yazı tipi: '+x.fonts.join(', '),msg:'Bu paragrafta raporun genelinden ('+docFont+') farklı yazı tipi kullanılmış. Genellikle başka belgeden kopyalanan metinlerde görülür.',fix:'Metni seçip yazı tipini '+(okFont(docFont)?docFont:'Times New Roman')+' yapınız (ya da "Yalnızca Metni Koru" ile yapıştırınız).',ref:REF.yazi,p:x.p,ranges:x.ranges});
+  for(const x of szParas.slice(0,60)){const isH=!!P[x.p].head;add({sev:isH?'uyari':'hata',cat:'Yazı tipi ve punto',title:(isH?'Başlıkta ':'')+'Punto '+x.sizes.join('/')+' (olması gereken '+expSz+')',msg:'Harf büyüklüğünün '+(expSz===12?'Times New Roman için 12':'Arial için 11')+' punto olması esastır. Küçültme yalnızca tablo ve dipnotlarda, okunabilir puntoya kadar yapılabilir.'+(isH?' Başlıklar da metinle aynı puntoda, koyu yazılır.':''),fix:'Metni seçip punto değerini '+expSz+' yapınız.',ref:REF.yazi,p:x.p,ranges:x.ranges})}
+  if(fontParas.length>60||szParas.length>60)add({sev:'bilgi',cat:'Yazı tipi ve punto',title:'Çok sayıda biçim farkı',msg:'Yazı tipi/punto farkı bulunan paragraf sayısı çok fazla ('+fontParas.length+' / '+szParas.length+'). Yalnızca ilk 60 tanesi listelendi; belgenin tamamında Normal stilini düzeltmeniz önerilir.',ref:REF.yazi});
+  for(const x of tSzParas.slice(0,25))add({sev:'uyari',cat:'Tablolar',title:'Tabloda punto '+x.sizes.join('/'),msg:'Tablolarda harf büyüklüğü okunabilecek puntoya kadar düşürülebilir; ancak metinden büyük ya da 7 puntonun altında yazı okunabilirliği bozar.',fix:'Tablo yazısını '+expSz+' punto ya da okunabilir bir değere (8–'+expSz+') getiriniz.',ref:REF.yazi,p:x.p,ranges:x.ranges});
+  for(const x of hlParas.slice(0,40))add({sev:'hata',cat:'Belge temizliği',title:'Vurgu/işaretleme rengi kalmış',msg:'Metinde renkli vurgu (highlight) veya gölgelendirme var. Çalışma sırasında bırakılan işaretler rapora yansımamalıdır.',fix:'Metni seçip Giriş → Metin Vurgu Rengi → Renk Yok.',ref:REF.yazi,p:x.p,ranges:x.ranges});
+  for(const x of colParas.slice(0,30))add({sev:'uyari',cat:'Belge temizliği',title:'Renkli yazı (#'+x.c+')',msg:'Rapor metni normal yazı stilinde ve siyah renkte yazılmalıdır.',fix:'Yazı rengini "Otomatik/Siyah" yapınız.',ref:REF.yazi,p:x.p,ranges:x.ranges});
+
+  /* ---- 5. başlıklar ---- */
+  const headRef=REF.yazi;let lastNums=[];const dotStyles={withDot:0,noDot:0};
+  heads.forEach((h,k)=>{const H=h.head,t=H.title,lvl=H.level;
+    if(P[h.idx].region==='ek'||P[h.idx].region==='front'||/^(RAPOR\s+)?EK\s+(DİZİNİ|LİSTESİ)/u.test(up(t)))return;
+    if(H.unnumbered){add({sev:'hata',cat:'Başlıklar',title:'Bölüm başlığı numarasız',msg:'"'+t+'" başlığı numaralandırılmamış. Bölüm başlıkları 1, 2, 2.1, 2.2, 2.2.1, 3 … şeklinde numaralandırılır.',fix:'Başlığa sıra numarası veriniz (ör. "1. GİRİŞ").',ref:REF.yazi,p:h.idx});}
+    else{(H.dot?dotStyles.withDot++:dotStyles.noDot++);
+      const nums=H.num.split('.').map(Number);
+      // sıra kontrolü
+      let exp=null;
+      if(lvl===1)exp=[(lastNums[0]||0)+1];
+      else if(lastNums.length>=lvl-1&&nums.slice(0,lvl-1).join('.')===lastNums.slice(0,lvl-1).join('.'))exp=[...nums.slice(0,lvl-1),(lastNums.length>=lvl?lastNums[lvl-1]:0)+1];
+      else exp=null;
+      if(lvl>1&&lastNums.length<lvl-1)add({sev:'hata',cat:'Başlıklar',title:'Başlık düzeyi atlanmış: '+H.num,msg:'"'+H.num+'" başlığından önce '+(lvl-1)+'. düzey üst başlık yok. Numaralandırma 1 → 1.1 → 1.1.1 şeklinde ilerlemelidir.',ref:REF.yazi,p:h.idx});
+      else if(lvl>1&&nums.slice(0,lvl-1).join('.')!==lastNums.slice(0,lvl-1).join('.'))add({sev:'hata',cat:'Başlıklar',title:'Üst başlıkla uyumsuz numara: '+H.num,msg:'Bu başlık "'+lastNums.slice(0,lvl-1).join('.')+'" bölümünün altında yer alıyor, ancak "'+H.num+'" olarak numaralandırılmış.',fix:'Numarayı '+lastNums.slice(0,lvl-1).join('.')+'.x şeklinde düzeltiniz.',ref:REF.yazi,p:h.idx});
+      else if(exp&&nums[lvl-1]!==exp[lvl-1])add({sev:'hata',cat:'Başlıklar',title:'Numara sırası bozuk: '+H.num,msg:'Beklenen numara '+exp.join('.')+' iken '+H.num+' kullanılmış ('+(nums[lvl-1]>exp[lvl-1]?'numara atlanmış':'numara tekrar edilmiş')+').',fix:exp.join('.')+(H.dot?'.':'')+' olarak düzeltiniz; sonraki başlıkları da kontrol ediniz.',ref:REF.yazi,p:h.idx});
+      lastNums=nums}
+    // yazım biçimi
+    const words=t.split(/\s+/).filter(Boolean);const tl=letters(t);
+    if(lvl===1){if(t!==up(t))add({sev:'hata',cat:'Başlıklar',title:'Bölüm başlığı tamamen büyük harfle yazılmamış',msg:'Bölüm (birinci düzey) başlıkları tamamen büyük harfle yazılır.',fix:(H.num?H.num+(H.dot?'. ':' '):'')+up(t),ref:REF.yazi,p:h.idx})}
+    else if(lvl===2){
+      if(tl.length>4&&isUpperText(t))add({sev:'hata',cat:'Başlıklar',title:'Alt başlık tamamen büyük harfle yazılmış',msg:'Bir alt (ikinci düzey) başlıklarda her kelimenin yalnızca ilk harfi büyük yazılır; tamamı büyük harf bölüm başlıklarına özgüdür.',fix:H.num+(H.dot?'. ':' ')+titleCase(t),ref:REF.yazi,p:h.idx});
+      else{const badw=words.filter((w,i)=>{const c=w.replace(/^[("'“‘\[]+/,'');if(!c||!/^\p{L}/u.test(c))return false;if(i>0&&CONNECT.has(low(c)))return false;return c[0]!==up(c[0])});
+        if(badw.length)add({sev:'hata',cat:'Başlıklar',title:'Alt başlıkta kelime baş harfleri küçük',msg:'Bir alt başlıklar her kelimenin ilk harfi büyük olacak şekilde yazılır. Küçük başlayan kelime(ler): '+badw.map(w=>'«'+w+'»').join(', ')+'. (Ve, ile, veya gibi bağlaçlar için uyarı verilmez.)',fix:H.num+(H.dot?'. ':' ')+titleCase(t),ref:REF.yazi,p:h.idx})}}
+    else{
+      const std=STD_SUB.some(s=>low(t).replace(/[:.]$/,'').startsWith(s))||/^tespit\s*\d+/iu.test(t);
+      if(tl.length>4&&isUpperText(t))add({sev:'hata',cat:'Başlıklar',title:'Alt başlık tamamen büyük harfle yazılmış',msg:'İkinci ve sonraki alt başlıklar yalnızca ilk kelimenin ilk harfi büyük olacak şekilde yazılır.',fix:H.num+(H.dot?'. ':' ')+sentenceCase(t),ref:REF.yazi,p:h.idx});
+      else{if(words[0]&&/^\p{Ll}/u.test(words[0]))add({sev:'hata',cat:'Başlıklar',title:'Alt başlık küçük harfle başlıyor',msg:'Başlığın ilk kelimesinin ilk harfi büyük yazılır.',fix:H.num+(H.dot?'. ':' ')+sentenceCase(t),ref:REF.yazi,p:h.idx});
+        const capW=words.slice(1).filter(w=>{const c=w.replace(/^[("'“‘\[]+/,'');return/^\p{Lu}/u.test(c)&&!isUpperText(c)&&c.length>1});
+        if(capW.length&&!std)add({sev:'uyari',cat:'Başlıklar',title:'Alt başlıkta gereksiz büyük harf',msg:'İkinci ve sonraki alt başlıklarda yalnızca ilk kelimenin ilk harfi büyük yazılır. Büyük harfle başlayan kelimeler: '+capW.map(w=>'«'+w+'»').join(', ')+'. Özel isim, kanun adı veya kısaltma ise dikkate almayınız.',fix:H.num+(H.dot?'. ':' ')+sentenceCase(t),ref:REF.yazi,p:h.idx})}}
+    if(H.br<0.95)add({sev:'hata',cat:'Başlıklar',title:'Başlık koyu (kalın) değil',msg:'Başlıkların tüm kelimeleri koyu olarak yazılır. Bu başlığın '+(H.br<0.05?'hiçbir kısmı':'bir kısmı')+' koyu değil.',fix:'Başlık satırını (numarası dahil) seçip Ctrl+B ile kalın yapınız.',ref:REF.yazi,p:h.idx});
+    if(P[h.idx].runs.some(r=>r.u&&r.t.trim()))add({sev:'oneri',cat:'Başlıklar',title:'Başlıkta altı çizili yazı',msg:'Rehberde başlıkların yalnızca koyu yazılacağı belirtilmiştir; altı çizgili biçim standart dışıdır.',ref:REF.yazi,p:h.idx});
+    if(P[h.idx].runs.some(r=>r.i&&r.t.trim().length>2))add({sev:'oneri',cat:'Başlıklar',title:'Başlıkta italik yazı',msg:'İtalik yazım alıntı ve mükellef ifadeleri içindir; başlıkta kullanılmaz.',ref:REF.yazi,p:h.idx});
+    if(/[:;]$/.test(t))add({sev:'oneri',cat:'Başlıklar',title:'Başlık sonunda noktalama',msg:'Başlıkların sonuna iki nokta/noktalı virgül konulmaz.',fix:t.replace(/[:;]$/,''),ref:REF.tdk,p:h.idx});
+    // boş bölüm
+    const nx=heads[k+1];if(nx&&nx.head.level<=lvl){const between=P.slice(h.idx+1,nx.idx).filter(x=>x.text.trim()||x.table!=null);if(!between.length)add({sev:'uyari',cat:'Başlıklar',title:'Boş bölüm',msg:'"'+t+'" başlığının altında hiçbir metin yer almıyor.',ref:REF.yazi,p:h.idx})}
+  });
+  if(dotStyles.withDot&&dotStyles.noDot)add({sev:'uyari',cat:'Başlıklar',title:'Başlık numaralarında tutarsız nokta kullanımı',msg:'Başlıkların '+dotStyles.withDot+' tanesinde numaradan sonra nokta var ("2.1."), '+dotStyles.noDot+' tanesinde yok ("2.1"). Tüm raporda tek bir biçim kullanılmalıdır.',fix:'Rehber örneğindeki biçimle (1. / 2.1. / 2.2.1.) birleştiriniz.',ref:REF.yazi,p:heads.find(h=>h.head.num&&!h.head.dot)?.idx});
+
+  /* ---- 6. bölüm yapısı ---- */
+  const ST=STRUCT[type];const structView=[];
+  if(ST){let pos=-1;
+    ST.sec.forEach((alts,i)=>{const fi=L1n.findIndex(n=>alts.some(a=>n.includes(a)));const st={name:alts.join(' / '),no:i+1,found:fi>=0,order:true};
+      if(fi<0)add({sev:'hata',cat:'Bölüm yapısı',title:'Eksik bölüm: '+(i+1)+'. '+alts.join(' / '),msg:ST.ad+' "'+ST.sec.map((a,j)=>(j+1)+'. '+a.join(' / ')).join(', ')+'" bölümlerinden oluşur. "'+alts.join(' / ')+'" bölümü bulunamadı.',fix:(i+1)+'. '+alts[0],ref:ST.ref});
+      else{const h=L1[fi];if(fi<pos){st.order=false;add({sev:'hata',cat:'Bölüm yapısı',title:'Bölüm sırası hatalı: '+alts[0],msg:'Bölümler rehberde belirtilen sırayla yer almalıdır.',ref:ST.ref,p:h.idx})}
+        pos=Math.max(pos,fi);if(h.head.num&&+h.head.num!==i+1&&h.head.level===1)add({sev:'uyari',cat:'Bölüm yapısı',title:'Bölüm numarası standarttan farklı: '+h.head.num+' '+alts[0],msg:'Rehberdeki yapıya göre bu bölüm '+(i+1)+' numaralı olmalıdır.',fix:(i+1)+'. '+alts[0],ref:ST.ref,p:h.idx})}
+      structView.push(st)});
+    L1.forEach((h,i)=>{const n=L1n[i];if(/EK (DİZİNİ|LİSTESİ)/.test(n))return;if(!ST.sec.some(alts=>alts.some(a=>n.includes(a))))add({sev:'uyari',cat:'Bölüm yapısı',title:'Standart dışı bölüm: '+h.head.title,msg:ST.ad+' için rehberde tanımlı ana bölümler arasında "'+h.head.title+'" yok. Bu içerik bir ana bölümün alt başlığı olarak verilmelidir.',ref:ST.ref,p:h.idx})})}
+  const secRange=name=>{const i=L1n.findIndex(n=>n.includes(name));if(i<0)return null;const s=L1[i].idx;const e=i+1<L1.length?L1[i+1].idx:bodyEnd;return{s,e,h:L1[i],text:P.slice(s+1,e).map(p=>p.text).join('\n'),paras:P.slice(s+1,e)}};
+  const subHeads=(r)=>r?heads.filter(h=>h.idx>r.s&&h.idx<r.e):[];
+  const need=(r,re,sev,title,msg,ref,fix)=>{if(r&&!re.test(r.text))add({sev,cat:'İçerik (asgari unsurlar)',title,msg,ref,fix,p:r.h.idx})};
+  // GİRİŞ
+  const gir=secRange('GİRİŞ');
+  if(gir){const rf=ST?ST.ref:REF.vir;
+    need(gir,/vergi kimlik|T\.?\s?C\.?\s*kimlik|VKN|TCKN/iu,'uyari','Girişte vergi/T.C. kimlik numarası yok','Giriş bölümünde mükellefin adı soyadı/unvanı ile vergi/T.C. kimlik numarası yer almalıdır.',rf);
+    need(gir,/vergi dairesi/iu,'uyari','Girişte bağlı olunan vergi dairesi yok','Mükellefin inceleme ve tarhiyat dönemlerinde bağlı olduğu vergi daireleri belirtilmelidir.',rf);
+    need(gir,/faaliyet|iştigal/iu,'uyari','Girişte faaliyet konusu yok','Mükellefin faaliyet konusu, adresi ve irtibat bilgileri belirtilmelidir.',rf);
+    need(gir,/adres/iu,'oneri','Girişte adres bilgisi görülmedi','Mükellefin adresi ve irtibat bilgilerine yer verilmelidir.',rf);
+    need(gir,/görevlendirme|iş emri|yazısı|yazı ile|sayılı yazı|görev/iu,'uyari','Girişte görevlendirme yazısı bilgisi yok','İnceleme görevine ilişkin yazının tarih ve sayısı hakkında bilgi verilmelidir.',rf);
+    need(gir,/faal|faaliyetine devam|terk|tasfiye|gayri ?faal|kapan/iu,'oneri','Faaliyete devam durumu belirtilmemiş','Mükellefin faaliyetine devam edip etmediği (faal, gayri faal, terk, tasfiye vb.) belirtilmelidir.',rf);
+    if(type!=='VSR'&&type!=='GOR')need(gir,/gerekçe|nedeni|sebebi|incelemeye alın|tespit edilen risk|MBR|ihbar/iu,'oneri','İncelemeye alınma gerekçesi görülmedi','İncelemeye alınma gerekçesi ve incelemenin konusu belirtilmelidir.',rf);
+    if(['VIR','KABUL','IADE'].includes(type))need(gir,/tam inceleme|sınırlı inceleme|tam olarak|sınırlı olarak|kapsam/iu,'uyari','İncelemenin kapsamı (tam/sınırlı) yok','Giriş bölümünde incelemenin türü, dönemi ve kapsamı (tam/sınırlı) yer almalıdır.',rf);
+    if(muk==='KV'&&type!=='VSR')need(gir,/ortak|hisse|pay oran|sermaye/iu,'uyari','Ortaklık yapısı verilmemiş','Kurumlar vergisi mükelleflerinde büyüklüğüne göre ilk beş ortak ve hisse oranları (VTR\'de ortaklar ve kanuni temsilciler) belirtilmelidir.',rf);
+    const gy=(gir.text.match(/tarih\s*(?:li|ve)\s*[^.\n]{0,40}?sayılı/giu)||[]).length;
+    if(gy>=2&&!gir.paras.some(p=>p.table!=null))add({sev:'oneri',cat:'İçerik (asgari unsurlar)',title:'Birden fazla iş emri — tablo önerisi',msg:'Girişte birden fazla görevlendirme yazısına atıf var. İş emri birden fazlaysa tablo yapılır ve iş emrini veren makam olarak yalnızca Daire Başkanlığı yazılır.',ref:REF.yazi,p:gir.h.idx})}
+  // USUL
+  const usul=secRange('USUL İNCELEMELERİ');
+  if(usul&&['VIR','KABUL','IADE'].includes(type)){
+    const sh=subHeads(usul);const hasUs=sh.some(h=>/usulsüzlük/iu.test(h.head.title));
+    const altPh=/(tenkit|tenkid|eleştiri)\w*\s+(gerektir\w*|edilecek)\s+(bir\s+)?husus\w*\s*(yoktur|bulunmamaktadır|rastlanılmamıştır|rastlanmamıştır|görülmemiştir)/iu;
+    const m=altPh.exec(usul.text);
+    if(m){const pp=usul.paras.find(p=>altPh.test(p.text));const mm=pp?altPh.exec(pp.text):null;
+      add({sev:'uyari',cat:'Kalıp ifadeler',title:'Usul bölümünde standart ifade kullanılmamış',msg:'Usulsüzlük cezası gerektiren bir husus bulunmaması hâlinde rehberdeki kalıp ifade yazılır. (KDV düzeltme raporlarında ise "işbu rapor devreden KDV\'nin düzeltilmesi için düzenlendiğinden usul yönünden inceleme yapılmamıştır." ifadesi kullanılır.)',fix:'Usul yönünden eleştirilecek bir husus tespit edilmemiştir.',ref:REF.vir,p:pp?pp.idx:usul.h.idx,ranges:mm?[[mm.index,mm.index+mm[0].length]]:null})}
+    else if(!hasUs&&!/eleştirilecek bir husus tespit edilmemiştir|usul yönünden inceleme yapılmamıştır/iu.test(usul.text))add({sev:'uyari',cat:'Kalıp ifadeler',title:'Usul bölümü sonucu belirsiz',msg:'Usul incelemeleri bölümünde ya "Usulsüzlük"/"Özel Usulsüzlük" alt başlıkları altında eleştiri yapılmalı ya da kalıp ifade yazılmalıdır.',fix:'Usul yönünden eleştirilecek bir husus tespit edilmemiştir.',ref:REF.vir,p:usul.h.idx});
+    const oz=sh.find(h=>/özel usulsüzlük/iu.test(h.head.title));
+    if(oz){const nx=heads.find(h=>h.idx>oz.idx&&h.head.level<=oz.head.level);const t=P.slice(oz.idx+1,nx?nx.idx:usul.e).map(p=>p.text).join(' ');
+      if(/tespit edilmemiştir|bulunmamaktadır|yoktur|rastlan/iu.test(t)&&t.length<400)add({sev:'hata',cat:'Bölüm yapısı',title:'Gereksiz "Özel Usulsüzlük" bölümü',msg:'Özel usulsüzlük cezası kesilmesini gerektiren bir hususun bulunmaması durumunda "Özel Usulsüzlük" bölümüne yer verilmez.',fix:'Bu alt başlığı ve altındaki metni kaldırınız.',ref:REF.vir,p:oz.idx})}
+    if(hasUs&&!/336/.test(usul.text))add({sev:'oneri',cat:'İçerik (asgari unsurlar)',title:'Usulsüzlükte 336. madde değerlendirmesi görülmedi',msg:'Gereken durumlarda usulsüzlük cezasının VUK 336. maddesine göre kıyaslamaya tabi tutulması veya 374. maddesine göre zamanaşımının dikkate alınması gerektiği belirtilir.',ref:REF.vir,p:usul.h.idx})}
+  // HESAP
+  const hes=secRange('HESAP İNCELEMELERİ');
+  if(hes)need(hes,/gelir tablosu|bilanço|işletme hesabı|beyan/iu,'oneri','Hesap incelemelerinde mali tablo/beyan özeti görülmedi','Bu bölümde gelir tablosu ve bilanço veya işletme hesabı özetine, ilgili dönem beyan bilgilerine ve varsa düzeltme beyannamelerine yer verilir.',REF.vir);
+  // ELEŞTİRİLEN HUSUSLAR
+  const ele=secRange('ELEŞTİRİLEN HUSUSLAR');
+  if(ele&&(type==='VIR'||type==='IADE')){const sh=subHeads(ele);const tt=sh.map(h=>low(h.head.title));
+    const iR=tt.findIndex(x=>x.includes('resen takdir nedeni')),iI=tt.findIndex(x=>x.includes('ikmalen tarhiyat'));
+    if(type==='VIR'&&iR<0&&iI<0&&!tt.some(x=>/tespit edilen (kazanç|vergi) farkı/.test(x)))add({sev:'uyari',cat:'Bölüm yapısı',title:'Eleştirilen hususlarda takdir nedeni alt başlığı yok',msg:'Eleştirilen hususlar bölümü "Resen Takdir Nedeni" (ikmalen tarhiyatta "İkmalen Tarhiyat Konusu Matrah Farkı"), "Resen Takdir Verileri", "Konuya İlişkin Mevzuat", "Değerlendirme" ve "Yapılacak İşlemler" alt başlıklarından oluşur. Matrah takdiri yapılmayan durumlarda (zarar/devreden KDV azaltımı) "Tespit Edilen Kazanç/Vergi Farkı" alt başlıkları açılabilir.',ref:REF.vir,p:ele.h.idx});
+    if(iR>=0&&iI>=0&&iR<iI)add({sev:'uyari',cat:'Bölüm yapısı',title:'İkmalen tarhiyata öncelik verilmemiş',msg:'İkmalen ve resen tarhiyatın birlikte bulunması durumunda ikmalen tarhiyata öncelik verilerek rapor düzenlenir.',ref:REF.vir,p:sh[iR].idx});
+    if(!tt.some(x=>x.includes('yapılacak işlemler'))&&type==='VIR')add({sev:'uyari',cat:'Bölüm yapısı',title:'"Yapılacak İşlemler" alt başlığı yok',msg:'Matrah/matrah farkı, vergi farkı ve dönemlerin tablolar hâlinde gösterildiği "Yapılacak İşlemler" alt başlığı bulunmalıdır.',ref:REF.vir,p:ele.h.idx});
+    if(!tt.some(x=>x.includes('mevzuat')))add({sev:'oneri',cat:'Bölüm yapısı',title:'"Konuya İlişkin Mevzuat" alt başlığı görülmedi',msg:'İnceleme konusuna ilişkin kanun, tebliğ, sirküler, özelge ve yargı kararlarına yer verilmelidir (yalnızca ilgili hükümler, kes-yapıştır olmadan).',ref:REF.vir,p:ele.h.idx});
+    if(!tt.some(x=>x.includes('değerlendirme')))add({sev:'oneri',cat:'Bölüm yapısı',title:'"Değerlendirme" alt başlığı görülmedi',msg:'Değerlendirme ayrı başlık olarak, takdir verileri içinde ya da yapılacak işlemlerle birleştirilerek verilebilir; hangisi seçildiyse açıkça anlaşılmalıdır.',ref:REF.vir,p:ele.h.idx});
+    if(/vergi ziya/iu.test(ele.text)&&!/344/.test(ele.text))add({sev:'uyari',cat:'İçerik (asgari unsurlar)',title:'Vergi ziyaı cezasının dayanağı görülmedi',msg:'Vergi ziyaı cezası kesilmesini gerektiren durumlarda kesilecek cezanın kanun maddesi, oranı ve tutarı net olarak belirtilmelidir (VUK 344).',ref:REF.vir,p:ele.h.idx});
+    if(!/(mükellef|temsilci|yetkili)\w*[^.]{0,80}(ifade|beyan|savunma|açıklama|izah)/iu.test(ele.text))add({sev:'oneri',cat:'İçerik (asgari unsurlar)',title:'Mükellef ifadesine yer verilmemiş olabilir',msg:'Tespitler mükellef veya temsilcisinin bilgisine sunularak beyan ve ifadeleri belirtilmeli; mükellefin ileri sürdüğü hususlar ve değerlendirmesi eleştirilen hususlar bölümünde yer almalıdır.',ref:REF.vir,p:ele.h.idx})}
+  // KABUL
+  if(type==='KABUL'){const yi=secRange('YAPILAN İNCELEME');if(yi)need(yi,/MBR|Mükellef Bilgi Raporu|risk/iu,'oneri','MBR risk hususlarına atıf görülmedi','Mükellef Bilgi Raporu (MBR) risk analizinde tespit edilen hususların tamamına raporda mutlaka yer verilmelidir.',REF.kabul)}
+  // VTR sahte belge
+  if(type==='VTR'&&/sahte belge|muhteviyatı itibarıyla yanıltıcı/iu.test(allText)){const yi=secRange('YAPILAN İNCELEME VE TESPİTLER');
+    if(yi){need(yi,/karşıt (tespit|inceleme)/iu,'uyari','Karşıt tespitlere yer verilmemiş','Sahte belge düzenleme incelemelerinde mal/hizmet alışlarına ilişkin karşıt tespitler (kullanılan fatura tutarının en az %80\'i) ile en yüksek tutarlı fatura düzenlenen en az 5 mükellef nezdindeki tespitlere yer verilir.',REF.vtr);
+      need(yi,/yoklama/iu,'oneri','Yoklama tespitleri görülmedi','Asgari inceleme dönemini de kapsayacak şekilde yapılan yoklamalara ilişkin bilgiler yer almalıdır.',REF.vtr);
+      need(yi,/Form\s*B[AaSs]|B[AS]\s*[-–/]\s*B[AS]|(?<!\p{L})B[AS](?!\p{L})/u,'oneri','Form BA/BS analizleri görülmedi','Form BA ve BS bildirimleri ile analizleri sonucu yapılan tespitlere yer verilir (formlar rapora eklenir).',REF.vtr)}
+    const de=secRange('DEĞERLENDİRME');if(de){need(de,/Vergi Suçu Raporu|VSR/u,'oneri','Yapılacak işlemlerde VSR bilgisi görülmedi','Sahte belge düzenleme fiilinin tarihleri ve faillerine ilişkin Vergi Suçu Raporunun düzenleneceği belirtilir.',REF.vtr);
+      need(de,/160/u,'oneri','VUK 160. madde işlemleri görülmedi','Tamamen sahte belge düzenlediği sonucuna varılan mükellefler hakkında VUK 160. maddesi kapsamında yapılacak işlemler belirtilir.',REF.vtr);
+      if(!subHeads(de).some(h=>/yapılacak işlemler/iu.test(h.head.title)))add({sev:'oneri',cat:'Bölüm yapısı',title:'"4.1 Yapılacak İşlemler" alt başlığı yok',msg:'Sahte belge VTR\'lerinde Değerlendirme bölümünde "Yapılacak İşlemler" alt başlığı açılır.',ref:REF.vtr,p:de.h.idx})}}
+  // SONUÇ
+  const son=secRange('SONUÇ');
+  if(son){const rf=ST?ST.ref:REF.vir;
+    if(type!=='VSR'&&type!=='GOR')need(son,/vergi kimlik|T\.?\s?C\.?\s*kimlik|VKN|TCKN/iu,'uyari','Sonuçta mükellef kimlik bilgisi yok','Sonuç bölümünde öncelikle mükellef ve mükellefiyete ilişkin bilgilere (ad soyad/unvan, vergi kimlik numarası, tarha yetkili vergi dairesi, inceleme yılı ve dönemi, konusu, kapsamı) kısaca yer verilir.',rf);
+    if(['VIR','IADE','KABUL'].includes(type))need(son,/vergi dairesi/iu,'uyari','Sonuçta (tarha yetkili) vergi dairesi yok','Sonuç bölümünde tarha yetkili vergi dairesi belirtilmelidir.',rf);
+    if(type==='VIR'){need(son,/uzlaşma/iu,'hata','Uzlaşma talep ve hakkı belirtilmemiş','Sonuç bölümünde mükellefin tarhiyat öncesi uzlaşma talep ve hakkının bulunup bulunmadığı belirtilmelidir.',rf,'Örn.: "Mükellefin tarhiyat öncesi uzlaşma talebi bulunmamaktadır." / "…uzlaşma talebi bulunmakta olup …"');
+      need(son,/dinlen/iu,'uyari','RDK\'da dinlenme talebi belirtilmemiş','Mükellefin Rapor Değerlendirme Komisyonlarında dinlenme talebinin olup olmadığı belirtilmelidir.',rf);
+      need(son,/madde|md\.|maddesi/iu,'uyari','Sonuçta yasal dayanak (kanun maddesi) görülmedi','Dönemler itibarıyla matrah farkları, tarhı istenen vergiler, tarhiyatın türü, kesilecek cezalar ve yasal dayanakları ilgili kanun maddelerine atıf yapılarak belirtilmelidir.',rf);
+      need(son,/matrah|tarh/iu,'uyari','Sonuçta matrah/tarhiyat bilgisi görülmedi','Dönemler itibarıyla matrah veya matrah farkları ile tarhı istenen vergi tutarları sonuç bölümünde gösterilmelidir.',rf)}
+    if(type==='IADE'){need(son,/iade/iu,'hata','Sonuçta iade tutarı bilgisi yok','Dönemler itibarıyla mükellefe iade edilmesi gereken (veya reddedilen) vergi tutarı açık ve net belirtilmelidir.',rf);need(son,/dinlen/iu,'oneri','RDK\'da dinlenme talebi belirtilmemiş','Mükellefin dinlenme talebi varsa dikkate alınması gerektiği belirtilir.',rf)}
+    if(type==='KABUL')need(son,/eleştiri\w*\s+(bir\s+)?husus|uygun olduğu/iu,'uyari','Sonuçta "eleştirilecek husus bulunmadığı" ifadesi görülmedi','Değerlendirme bölümüne atıf yapılarak tespitlerin düzenlemelere uygun olduğu ve eleştirilecek bir husus bulunmadığı açık ve net ifade edilmelidir.',rf);
+    if(type==='VSR'){need(son,/Başsavcılı/iu,'hata','Raporun gönderileceği Başsavcılık yok','Sonuç bölümünde suç, suçun işlendiği zaman, fiili işleyenler ve raporun gönderileceği Cumhuriyet Başsavcılığı belirtilir.',rf);need(son,/359/,'uyari','VUK 359. madde atfı görülmedi','Suçun kanuni dayanağı (VUK 359) belirtilmelidir.',rf)}}
+  // İmza
+  if(![...sig].length&&P.length>20)add({sev:'uyari',cat:'Şekil',title:'İsim-unvan (imza) satırı görülmedi',msg:'Raporun sonuç kısmından sonra Vergi Müfettişinin adı soyadı ve unvanı yer almalıdır (birden fazla müfettişte en kıdemli en solda, yan yana).',ref:REF.yazi,p:son?son.h.idx:null});
+  else{const sl=[...sig].map(i=>P[i]).filter(p=>/Müfettiş/u.test(p.text));
+    if(sl.length&&sl.every(p=>!/^(right|end|center)$/.test(p.pp.jc||'')&&p.table==null))add({sev:'oneri',cat:'Şekil',title:'İsim-unvan sağ tarafta değil',msg:'Rehbere göre raporun son sayfasında sağ tarafta yer alan Vergi Müfettişi isminin üst kısmı mühürlenip imzalanır; isim-unvan bloğu sağa (veya ortaya) yerleştirilmelidir.',ref:REF.sekil,p:sl[0].idx})}
+  // Ek dizini
+  if(ekIdx>=0){if(son&&ekIdx<son.s)add({sev:'hata',cat:'Ekler',title:'Ek dizini sonuç bölümünden önce',msg:'Rapor Ek Dizini raporun sonuç bölümü sayfasından sonra, raporun sonuna eklenir.',ref:REF.sekil,p:ekIdx});
+    const tb=D.tables.find(t=>t.first>ekIdx&&!t.nested);if(tb){const hdr=tb.rows[0]?tb.rows[0].map(c=>P.slice(c.s,c.e).map(p=>p.text).join(' ')).join(' | '):'';
+      const missing=[['Ek No',/ek\s*no|sıra/iu],['Ek Adı',/ek\s*ad|adı|açıklama/iu],['Sayfa Adedi',/sayfa/iu]].filter(([n,re])=>!re.test(hdr)).map(x=>x[0]);
+      if(missing.length)add({sev:'uyari',cat:'Ekler',title:'Ek dizini sütunları eksik',msg:'Rapor Ek Dizini başlığında Ek No, Ek Adı, Sayfa Adedi olmak üzere en az üç sütun bulunur. Eksik: '+missing.join(', '),ref:REF.sekil,p:tb.first});
+      const tt=P.slice(tb.first,tb.last+1).map(p=>p.text).join(' ');if(!/toplam/iu.test(tt))add({sev:'oneri',cat:'Ekler',title:'Ek dizininde toplam satırı yok',msg:'Dizin sonunda toplam sayfa ve CD/DVD adedi gösterilir.',ref:REF.sekil,p:tb.first})}
+    else add({sev:'oneri',cat:'Ekler',title:'Ek dizini tablo biçiminde değil',msg:'Ek dizini Ek No, Ek Adı, Sayfa Adedi sütunlarından oluşan tablo şeklinde düzenlenir.',ref:REF.sekil,p:ekIdx})}
+  // Dipnot ile ek atfı
+  D.footnotes.forEach(fn=>{if(/(?<!\p{L})ek\s*[:\-–]?\s*\d|(?<!\p{L})ek['’]?[te]|tutanak/iu.test(fn.text)){const pi=P.find(p=>p.fn.includes(fn.id));add({sev:'hata',cat:'Ekler',title:'Ek/tutanak atfı dipnotta yapılmış',msg:'Rapor eklerine yapılan atıflarda dipnot yöntemi kullanılmaz. Dipnot: "'+fn.text.slice(0,120)+'"',fix:'Atfı cümle sonunda parantez içinde veriniz: (Ek: 1 Tutanak Md. 12)',ref:REF.yazi,p:pi?pi.idx:null})}});
+
+  /* ---- 7. paragraf düzeni ---- */
+  const longBody=bodyP.filter(p=>p.text.trim().length>=80&&!(p.label==='•')&&!(p.pp.numId&&p.pp.numId!=='0'));
+  const notJust=longBody.filter(p=>!/^(both|distribute|justify)$/.test(p.pp.jc||''));
+  if(notJust.length)add({sev:'uyari',cat:'Paragraf düzeni',title:'İki yana yaslanmamış paragraflar ('+notJust.length+')',msg:'Rapor metni iki yana yaslı (justify) yazılmalıdır. Sola/ortaya/sağa hizalı uzun paragraflar tespit edildi.',fix:'Paragrafları seçip Ctrl+J (İki Yana Yasla).',ref:REF.resmi,p:notJust[0].idx,paras:notJust.map(p=>p.idx)});
+  const firstVals=longBody.map(p=>p.pp.first||0);const ind=v=>v>=300;const indCount=firstVals.filter(ind).length;
+  const modeInd=indCount>=longBody.length/2;
+  if(longBody.length>=3){const dev=longBody.filter(p=>ind(p.pp.first||0)!==modeInd&&!(p.pp.left>300));
+    if(dev.length)add({sev:'uyari',cat:'Paragraf düzeni',title:'Paragraf girintisi tutarsız ('+dev.length+')',msg:'Raporun genelinde paragraf başları '+(modeInd?'girintili':'girintisiz')+' iken bu paragraflar farklı. Paragraf düzenine tüm raporda uyulmalıdır.',fix:modeInd?'Paragraf → Özel: İlk satır 1,25 cm.':'Girintiyi kaldırınız.',ref:REF.resmi,p:dev[0].idx,paras:dev.map(p=>p.idx)});
+    if(modeInd){const vals=longBody.filter(p=>ind(p.pp.first||0)).map(p=>p.pp.first);const avg=vals.reduce((a,b)=>a+b,0)/vals.length;if(Math.abs(avg-709)>120)add({sev:'oneri',cat:'Paragraf düzeni',title:'Paragraf girintisi '+(avg/567).toFixed(2).replace('.',',')+' cm',msg:'Resmî yazışma kurallarına göre paragraf başlarına yazı alanının 1,25 cm içerisinden başlanır.',fix:'İlk satır girintisi: 1,25 cm',ref:REF.resmi})}
+    else{const sp=longBody.filter(p=>(p.pp.after||0)<80&&(p.pp.before||0)<80);if(sp.length>longBody.length/2)add({sev:'oneri',cat:'Paragraf düzeni',title:'Paragraf başı da paragraf aralığı da yok',msg:'Paragraf başı yapılmadığı durumlarda paragraflar arasında boşluk bırakılması gerekir; aksi hâlde paragraflar birbirinden ayırt edilemez.',fix:'İlk satır girintisi 1,25 cm verin ya da paragraf sonrası 6 nk boşluk tanımlayınız.',ref:REF.resmi,p:sp[0].idx})}
+    const lk=p=>(p.pp.line||240)+'|'+(p.pp.lineRule||'auto');const lc={};longBody.forEach(p=>{lc[lk(p)]=(lc[lk(p)]||0)+1});const lmode=Object.keys(lc).sort((a,b)=>lc[b]-lc[a])[0];
+    const ldev=longBody.filter(p=>lk(p)!==lmode);if(ldev.length)add({sev:'oneri',cat:'Paragraf düzeni',title:'Satır aralığı tutarsız ('+ldev.length+')',msg:'Raporun genelinden farklı satır aralığına sahip paragraflar var (çoğunlukla kopyalanan metinlerde görülür).',fix:'Paragraf → Satır aralığı değerini raporun geneliyle aynı yapınız.',ref:REF.resmi,p:ldev[0].idx,paras:ldev.map(p=>p.idx)})}
+  // ardışık boş paragraf
+  let run=0,st0=-1;const empt=[];
+  for(const p of P){if(p.region!=='body'||p.table!=null){run=0;continue}if(!p.text.trim()&&!p.image){if(!run)st0=p.idx;run++}else{if(run>=3)empt.push([st0,run]);run=0}}
+  if(empt.length)add({sev:'oneri',cat:'Paragraf düzeni',title:'Art arda boş satırlar ('+empt.length+' yerde)',msg:'Sayfa düzeni boş satırlarla sağlanmış görünüyor ('+empt.map(e=>e[1]).join(', ')+' boş satır). Metin değiştikçe sayfa düzeni kayar.',fix:'Yeni sayfaya geçmek için Sayfa Sonu (Ctrl+Enter) kullanınız; fazla boş satırları siliniz.',ref:REF.resmi,p:empt[0][0],paras:empt.map(e=>e[0])});
+  // tamamı büyük harf / tamamı koyu / italik paragraflar
+  for(const p of bodyP){const t=p.text.trim();
+    if(letters(t).length>=25&&(isUpperText(t)||p.runs.filter(r=>r.t.trim()).every(r=>r.caps))&&wc(t)>=5)add({sev:'uyari',cat:'Yazım',title:'Cümle tamamen büyük harfle yazılmış',msg:'Vurgu yapmak amacıyla rapor içerisindeki cümlelerin tamamı büyük harf kullanılarak yazılmaz. (Unvan, tablo başlığı veya kapak bilgisi ise dikkate almayınız.)',fix:sentenceCase(t).slice(0,160),ref:REF.yazi,p:p.idx});
+    else if(t.length>60&&boldRatio(p)>0.9)add({sev:'uyari',cat:'Yazım',title:'Paragrafın tamamı koyu',msg:'Rapor metni normal yazı stilinde yazılır; koyu yazı başlıklara özgüdür. Başlık ise numara verilmelidir.',ref:REF.yazi,p:p.idx});
+    if(t.length>60&&italRatio(p,0,p.text.length)>0.85&&!/[“"«„]/.test(t))add({sev:'oneri',cat:'Alıntılar',title:'İtalik paragraf tırnak içinde değil',msg:'Metin içinde yer alan alıntılar ile mükellef ifadeleri tırnak içinde ve eğik (italik) olarak yazılır. İtalik olan bu paragraf bir alıntıysa tırnak içine alınmalı; değilse normal yazı stiline döndürülmelidir.',ref:REF.yazi,p:p.idx})}
+  // alıntılar italik mi (paragraflar arası tırnak takibi)
+  let qOpen=null;const quoteIssues=[];const qStyles={curly:0,straight:0};
+  const qParas=P.filter(p=>p.region==='body'&&p.table==null&&!p.head);
+  for(const p of qParas){const t=p.text;let i=0;const segs=[];let cur=qOpen?0:null;
+    for(i=0;i<t.length;i++){const c=t[i];
+      if(c==='“'||c==='«'||c==='„'){qStyles.curly++;if(cur==null)cur=i+1}
+      else if((c==='”'||c==='»')&&cur!=null){segs.push([cur,i]);cur=null}
+      else if(c==='"'){qStyles.straight++;if(cur==null)cur=i+1;else{segs.push([cur,i]);cur=null}}}
+    if(cur!=null){segs.push([cur,t.length]);qOpen=(qOpen||0)+1;if(qOpen>12)qOpen=null}else qOpen=null;
+    for(const[s,e]of segs){const inner=t.slice(s,e);if(wc(inner)>=6&&italRatio(p,s,e)<0.6)quoteIssues.push({p:p.idx,s,e})}}
+  quoteIssues.slice(0,40).forEach(q=>add({sev:'uyari',cat:'Alıntılar',title:'Tırnak içindeki alıntı italik değil',msg:'Metin içinde yer alan alıntılar (mevzuat, yargı kararı, özelge) ile mükellef ifadeleri tırnak içinde ve eğik (italik) olarak yazılır.',fix:'Tırnak içindeki metni seçip Ctrl+I.',ref:REF.yazi,p:q.p,ranges:[[q.s,q.e]]}));
+  if(qStyles.curly&&qStyles.straight)add({sev:'oneri',cat:'Alıntılar',title:'Karışık tırnak işareti',msg:'Raporda hem düz (") hem kıvrık (“ ”) tırnak kullanılmış ('+qStyles.straight+' / '+qStyles.curly+'). Tek tip tırnak kullanılması önerilir.',ref:REF.tdk});
+
+  /* ---- 8. tablolar ---- */
+  const isNum=s=>/\d/.test(s)&&/^[-−(+]?\s*(?:[%₺$€]\s*)?[\d.,\s]+(?:\s*(?:TL|₺|%|USD|EUR))?\)?$/u.test(s)&&!/^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(s)&&!/^\d{4}$/.test(s)&&!/^\d{1,3}\.?$/.test(s)&&!/^\d{4}\s*[-/]\s*\d{1,4}$/.test(s);
+  D.tables.filter(t=>!t.nested&&P[t.first]&&P[t.first].region!=='front'&&P[t.first].region!=='ek').forEach((tb,ti)=>{const bn=[],bt=[];
+    tb.rows.forEach((row,ri)=>{if(ri===0)return;row.forEach(c=>{for(let i=c.s;i<c.e;i++){const p=P[i];const s=p.text.trim();if(!s)continue;const jc=p.pp.jc||'left';
+      if(isNum(s)){if(!/^(right|end)$/.test(jc))bn.push(i)}else if(/\p{L}{3,}/u.test(s)&&s.length>3&&/^(center|right|end)$/.test(jc)&&!isUpperText(s))bt.push(i)}})});
+    if(bn.length)add({sev:'uyari',cat:'Tablolar',title:'Tabloda rakamlar sağa yaslı değil ('+bn.length+' hücre)',msg:'Tablolarda rakamsal değerler sağa, yazılar sola yanaşık yazılır.',fix:'Tutar sütunlarını seçip Sağa Hizala (Ctrl+R).',ref:REF.yazi,p:bn[0],paras:bn});
+    if(bt.length)add({sev:'oneri',cat:'Tablolar',title:'Tabloda yazılar sola yaslı değil ('+bt.length+' hücre)',msg:'Tablolarda yazılar sola yanaşık yazılır (başlık satırı hariç).',fix:'Metin hücrelerini Sola Hizala (Ctrl+L).',ref:REF.yazi,p:bt[0],paras:bt});
+    if(tb.rows.length>40)add({sev:'oneri',cat:'Tablolar',title:'Uzun tablo ('+tb.rows.length+' satır)',msg:'Matrah farkını tespit eden, raporun esasını oluşturan tablo ve hesaplamalar dışında raporlarda uzun tablolara yer verilmez ve ek yapılır. Gerekirse özetleyiniz.',ref:REF.yazi,p:tb.first})});
+
+  /* ---- 9. metin kuralları ---- */
+  const textParas=P.filter(p=>p.region!=='front'&&p.region!=='ek'&&p.text.trim());
+  const capCount={};
+  const rule=(re,sev,cat,title,msg,ref,fixFn,opts={})=>{const lim=opts.limit||25;let n=0;
+    for(const p of textParas){if(opts.body&&(p.head||p.table!=null||p.region!=='body'))continue;if(opts.noTable&&p.table!=null)continue;re.lastIndex=0;let m;
+      while((m=re.exec(p.text))){if(opts.filter&&!opts.filter(m,p)){if(!re.global)break;continue}
+        n++;if(n<=lim){const s=m.index+(opts.off?opts.off(m):0),e=s+(opts.len?opts.len(m):m[0].length);
+          add({sev,cat,title:typeof title==='function'?title(m):title,msg:typeof msg==='function'?msg(m):msg,ref,fix:fixFn?fixFn(m):null,p:p.idx,ranges:[[s,e]],sn:p.text.slice(s,e)})}
+        if(!re.global)break;if(m[0].length===0)re.lastIndex++}}
+    if(n>lim)add({sev:'bilgi',cat,title:(typeof title==='function'?'Aynı türden':title)+' — toplam '+n+' adet',msg:'Bu türden '+n+' bulgu var; ilk '+lim+' tanesi listelendi. Word\'de "Bul ve Değiştir" ile topluca düzeltiniz.',ref});return n};
+  // unvan
+  rule(/Vergi\s+Müfettişi\s+Yardımcısı/gu,'hata','Unvan','Unvan hatalı yazılmış','Vergi Müfettiş Yardımcılarının unvanı rapor ve tutanaklarda "Vergi Müfettiş Yardımcısı" şeklinde yazılır.',REF.yazi,()=>'Vergi Müfettiş Yardımcısı');
+  rule(new RegExp(L+'((Vergi\\s+)?(Müf\\.|Müfettiş(i)?|Müfettiş))\\s*(Yrd\\.?|Yard\\.?)(?![\\p{L}])','gu'),'hata','Unvan','Unvan kısaltılmış','Unvan "Vergi Müfettişi/Vergi Müfettiş Yardımcısı" şeklinde yazılır; "Yrd." veya "Yard." şeklinde kısaltılmaz.',REF.yazi,()=>'Vergi Müfettiş Yardımcısı');
+  rule(new RegExp(L+'(Vergi\\s+)?Müf\\.(?!\\s*(Yrd|Yard))','gu'),'hata','Unvan','Unvan kısaltılmış ("Müf.")','Unvanlar kısaltılmadan yazılır.',REF.yazi,()=>'Vergi Müfettişi');
+  rule(new RegExp(L+'vergi\\s+(baş)?müfettiş(i|leri|ince|imiz)?'+R,'gu'),'oneri','Unvan','Unvan küçük harfle yazılmış','Unvan rapor ve tutanaklarda "Vergi Müfettişi" şeklinde (baş harfleri büyük) yazılır.',REF.yazi,m=>m[0].replace(/^v/,'V').replace(/müfettiş/,'Müfettiş').replace(/başM/,'Başm'),{filter:(m,p)=>!p.head});
+  // yasak ifadeler
+  rule(/gib\s*intranet|VDKBİS\s*[-–]?\s*MBR\s*['’]?\s*(den|dan)?\s*(tespit|alın)/giu,'hata','Kalıp ifadeler','"Gibintranet/VDKBİS-MBR\'den tespit edilmiştir" ifadesi','Beyanlar, mali tablolar ve bildirimlere "mükellef/mükellef kurum temsilcisiyle müştereken tespit edilmiştir" denilmek suretiyle yer verilmelidir; "Gibintranet veya VDKBİS-MBR\'den tespit edilmiştir" şeklinde ifade kullanılmaz.',REF.yazi,()=>'… mükellef kurum temsilcisiyle müştereken tespit edilmiştir.');
+  rule(/sahte\s+belge\s+olduğu\s+tespit\s+edilen\s+fatura/giu,'uyari','Kalıp ifadeler','"Sahte belge olduğu tespit edilen faturalar" ifadesi','Bu ifade yerine "… vergi kimlik numaralı … hakkında düzenlenen … tarih ve sayılı Vergi Tekniği Raporunda mükellefin sahte belge düzenlediği tespit edilmiş olup söz konusu mükelleften alınan faturalar…" şeklinde ifade kullanılır.',REF.yazi,()=>'… hakkında düzenlenen … tarih ve … sayılı Vergi Tekniği Raporunda sahte belge düzenlediği tespit edilen mükelleften alınan faturalar');
+  // mükellef / mükellef kurum
+  if(muk==='KV')rule(new RegExp(L+'([Mm]ükellef)(in|e|i|ten|den|le|ce|çe|çi|ce)?'+R+'(?!\\s+([Kk]urum|Bilgi|Hizmet|Hakları|Haklar))','gu'),'uyari','Mükellef ibaresi','"Mükellef Kurum" ibaresi kullanılmamış','Kurumlar vergisi mükellefleri için "Mükellef Kurum" ibaresi kullanılır. (Üçüncü kişilerden, karşıt mükelleflerden söz ediliyorsa dikkate almayınız.)',REF.yazi,m=>'Mükellef Kurum'+(m[2]?({in:'un',e:'a',i:'u',ten:'dan',den:'dan',le:'la',ce:'ca',çe:'ca'})[m[2]]||'':''),{filter:(m,p)=>{const pre=p.text.slice(Math.max(0,m.index-30),m.index);return!/(karşıt|diğer|ilgili|belge düzenleyen|alıcı|satıcı|başka|üçüncü|söz konusu|her)\s*$/iu.test(pre)},limit:30});
+  if(muk==='GV'){rule(/[Mm]ükellef\s+[Kk]urum/gu,'hata','Mükellef ibaresi','Gelir vergisi mükellefi için "Mükellef Kurum" kullanılmış','Gelir vergisi mükellefleri için "Mükellef", kurumlar vergisi mükellefleri için "Mükellef Kurum" ibaresi kullanılır.',REF.yazi,()=>'Mükellef');
+    rule(/hesap\s+dönem(i|inde|ine|inin|leri|lerinde)(?![\p{L}])/giu,'uyari','Dönem ibaresi','Gelir vergisi mükellefinde "hesap dönemi" ibaresi','İnceleme yılı belirtilirken gelir vergisi mükellefleri için "takvim yılı", kurumlar vergisi mükellefleri için "hesap dönemi" ibaresi kullanılır.',REF.yazi,m=>({'i':'takvim yılı','inde':'takvim yılında','ine':'takvim yılına','inin':'takvim yılının','leri':'takvim yılları','lerinde':'takvim yıllarında'})[low(m[1])]||'takvim yılı',{filter:(m,p)=>!/özel hesap/iu.test(p.text.slice(Math.max(0,m.index-6),m.index+2))})}
+  if(muk==='KV')rule(/takvim\s+yıl(ı|ında|ına|ının|ları)/giu,'uyari','Dönem ibaresi','Kurum için "takvim yılı" ibaresi','Kurumlar vergisi mükellefleri için inceleme yılı belirtilirken "hesap dönemi" ibaresi kullanılır.',REF.yazi,m=>({'ı':'hesap dönemi','ında':'hesap döneminde','ına':'hesap dönemine','ının':'hesap döneminin','ları':'hesap dönemleri'})[m[1]]||'hesap dönemi',{filter:(m,p)=>!/KDV|katma değer|geçici|muhtasar|damga|stopaj/iu.test(p.text.slice(Math.max(0,m.index-60),m.index+60))});
+  rule(/(KDV|[Kk]atma\s+[Dd]eğer\s+[Vv]ergisi|[Gg]eçici\s+[Vv]ergi|[Mm]uhtasar)[^.\n]{0,40}?(hesap\s+dönem\p{L}*|takvim\s+yıl\p{L}*)/gu,'oneri','Dönem ibaresi','Beyan dönemi için "vergilendirme dönemi" ibaresi','KDV, Geçici Vergi ve Muhtasar beyanları vb. belirtilirken "vergilendirme dönemi" ibaresi kullanılmalıdır.',REF.yazi,()=>'vergilendirme dönemi',{off:m=>m[0].length-m[2].length,len:m=>m[2].length,limit:10});
+  rule(/tenkidi\s+gerektirir\s+husus\s+yoktur/giu,'uyari','Kalıp ifadeler','"Usul yönünden tenkidi gerektirir husus yoktur" ifadesi','Usul bölümünde kalıp ifade "Usul yönünden eleştirilecek bir husus tespit edilmemiştir." şeklindedir; KDV düzeltme raporlarında "işbu rapor devreden KDV\'nin düzeltilmesi için düzenlendiğinden usul yönünden inceleme yapılmamıştır." denilir.',REF.yazi,()=>'Usul yönünden eleştirilecek bir husus tespit edilmemiştir.');
+  // tutanak isimlendirmesi
+  rule(new RegExp(L+'Tutana(k|ğ)\\p{L}*'+R,'gu'),'oneri','Tutanaklar','Tutanağın türü belirtilmemiş','Tutanaklarda tespitin türüne göre isimlendirme yapılır; yalnızca "Tutanak" ifadesi kullanılmaz (Vergi İnceleme Tutanağı, Karşıt Tespit Tutanağı, İfade Tutanağı gibi).',REF.yazi,null,{filter:(m,p)=>{const pre=p.text.slice(Math.max(0,m.index-28),m.index);return!/(İnceleme|Tespit|İfade|Yoklama|Teslim|Tesellüm|Arama|Sayım|Envanter|Mutabakat|Okuma|Ek\s*:?\s*\d+|Bilgi|Tahrif|Zabıt)\s*$/iu.test(pre)&&!/Md\.|Madde/iu.test(p.text.slice(m.index,m.index+25))},limit:8});
+  // ek atıf biçimi
+  const ekForms={};rule(/(?<![\p{L}])(EK|Ek)\s*(?:[-–.]\s*|\s+|:\s*)(?=\d)(\d+)/gu,'oneri','Ekler','Ek atıf biçimi','Rehberde ek atıfları "Ek: 2" biçimindedir (tutanak maddelerine atıf: "Ek: 1 Tutanak Md. 12"). Tüm raporda aynı biçim kullanılmalıdır.',REF.yazi,m=>'Ek: '+m[2],{filter:(m)=>{const ok=/^Ek: \d/.test(m[0]);ekForms[ok?'std':'diğer']=(ekForms[ok?'std':'diğer']||0)+1;return!ok},limit:10});
+  const tutCnt=(allText.match(/tutana[kğ]/giu)||[]).length,mdRef=(allText.match(/\(([^()]{0,60}?)(Md\.|Madde|md\.)\s*\d+[^()]{0,30}\)/gu)||[]).length;
+  if(tutCnt>=4&&!mdRef&&['VIR','IADE','KABUL'].includes(type))add({sev:'uyari',cat:'Tutanaklar',title:'Tutanak madde atıfları görülmedi',msg:'Tutanak maddelerinde yer alan tespitlere atıf yapıldığında, atfın ilgili olduğu madde cümle sonunda belirtilir (Ek: 1 Tutanak Madde/Md. 12 gibi). Raporda tutanaktan '+tutCnt+' kez söz edilmiş ancak bu biçimde madde atfı bulunamadı.',ref:REF.yazi,fix:'… tespit edilmiştir. (Ek: 1 Vergi İnceleme Tutanağı Md. 4)'});
+  // sayı / yüzde / TL
+  rule(/%\s+\d+/gu,'oneri','Yazım','Yüzde işaretinden sonra boşluk','Yüzde işareti sayıdan önce ve bitişik yazılır (TDK).',REF.tdk,m=>m[0].replace(/\s+/,''));
+  rule(/(?<![\d%])\d+(?:[.,]\d+)?\s*%(?!\d)/gu,'oneri','Yazım','Yüzde işareti sayıdan sonra','Yüzde işareti sayının önüne yazılır: %18 (TDK).',REF.tdk,m=>'%'+m[0].replace(/\s*%/,''));
+  rule(/(?<![\d.,])\d{1,3}(?:,\d{3}){2,}(?:\.\d{1,2})?(?![\d,])|(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d{2}(?![\d])/gu,'uyari','Sayı biçimi','İngilizce sayı biçimi','Türkçede binlik ayırıcı nokta, ondalık ayırıcı virgüldür: 1.234.567,89',REF.tdk,m=>m[0].replace(/,/g,'#').replace(/\./g,',').replace(/#/g,'.'));
+  rule(/\d(?:TL|₺)(?![\p{L}])/gu,'oneri','Sayı biçimi','Tutar ile para birimi bitişik','Tutar ile para birimi arasında boşluk bırakılır: 1.000,00 TL',REF.tdk,m=>m[0][0]+' '+m[0].slice(1));
+  // kısaltma + ek kesme işareti
+  rule(/(?<![\p{L}'’])(\p{Lu}{2,6})(nin|nın|nun|nün|in|ın|un|ün|ye|ya|yi|yı|yu|yü|e|a|i|ı|u|ü|de|da|te|ta|den|dan|ten|tan|le|la|ne|na|ce|ca|çe|ça|ler|lar)(?![\p{L}])/gu,'oneri','Yazım','Kısaltmaya gelen ek kesme işaretiyle ayrılmamış','Kısaltmalara getirilen ekler kesme işaretiyle ayrılır: VUK\'un, KDV\'nin (TDK).',REF.tdk,m=>m[1]+'\''+m[2],{filter:m=>!ABBR_EXEMPT.has(m[1])});
+  // noktalama
+  rule(/(?<=\S) +([,.;:!?])(?![.\d])/gu,'oneri','Noktalama','Noktalama işaretinden önce boşluk','Nokta, virgül gibi işaretlerden önce boşluk bırakılmaz; sonra bir boşluk bırakılır.',REF.tdk,m=>m[1],{limit:15,filter:(m,p)=>!(m[1]===':'&&/\d$/.test(p.text.slice(0,m.index)))});
+  rule(/(\p{L})([,;])(\p{L})/gu,'oneri','Noktalama','Virgülden sonra boşluk yok','Virgül ve noktalı virgülden sonra bir boşluk bırakılır.',REF.tdk,m=>m[1]+m[2]+' '+m[3],{limit:15});
+  rule(/(\p{Ll}{3,})\.(\p{Lu}\p{Ll}+)/gu,'oneri','Noktalama','Noktadan sonra boşluk yok','Cümle sonundaki noktadan sonra bir boşluk bırakılır.',REF.tdk,m=>m[1]+'. '+m[2],{limit:15,filter:(m,p)=>!/(www|http|\.com|\.gov|\.tr)/i.test(p.text.slice(Math.max(0,m.index-10),m.index+m[0].length+6))});
+  rule(/(\S)( {2,})(?=\S)/gu,'oneri','Noktalama','Fazla boşluk','Kelimeler arasında bir boşluk bırakılır. Hizalama için boşluk tuşu kullanılmamalıdır.',REF.resmi,()=>'(tek boşluk)',{off:m=>m[1].length,len:m=>m[2].length,limit:20,noTable:true});
+  rule(/\(\s+|\s+\)/gu,'oneri','Noktalama','Parantez içinde boşluk','Açılan parantezden sonra ve kapanan parantezden önce boşluk bırakılmaz.',REF.tdk,m=>m[0].trim(),{limit:10});
+  rule(/([,;:])\1+|(?<!\.)\.\.(?!\.)/gu,'oneri','Noktalama','Yinelenen noktalama','Aynı noktalama işareti iki kez yazılmış.',REF.tdk,m=>m[0][0],{limit:10});
+  rule(/(?<![\p{L}])(\p{L}{2,})\s+\1(?![\p{L}])/giu,'uyari','Yazım','Tekrarlanan kelime','Aynı kelime art arda iki kez yazılmış.',REF.yazi,m=>m[1],{filter:m=>!REDUP.has(low(m[1]))&&!/^\p{Lu}+$/u.test(m[1])});
+  rule(/([.!?])\s+(\p{Ll})/gu,'oneri','Yazım','Cümle küçük harfle başlıyor','Nokta ile biten cümleden sonra gelen cümle büyük harfle başlar.',REF.tdk,m=>m[1]+' '+up(m[2]),{limit:15,filter:(m,p)=>{const pre=p.text.slice(Math.max(0,m.index-8),m.index);return!/(\d|\b(vb|vs|md|no|s|bkz|örn|vd|sy|tic|ltd|şti|a\.ş|c|f|b|yy|sk|cad|mah|sok|apt|tel|dr|prof|doç|av|mad|fık|ss|vb\.)|[A-ZÇĞİÖŞÜ])$/iu.test(pre)}});
+  rule(/!/g,'uyari','Resmî dil','Ünlem işareti','Resmî rapor dilinde ünlem işareti kullanılmaz.',REF.yazi,()=>'.',{body:true,limit:5});
+  rule(new RegExp(L+'('+INFORMAL.map(w=>cap1(w)).join('|')+')'+R,'gu'),'uyari','Resmî dil','Resmî dile uygun olmayan ifade','"'+'…'+'" gibi öznel/konuşma dili ifadeleri raporda kullanılmaz; raporlarda yalın, anlaşılır ve tarafsız ifadeler kullanılır.',REF.yazi,null,{body:true,limit:15});
+  // TDK yazım
+  for(const[w,c,sev,suf]of SPELL){const re=new RegExp(L+cap1(w)+(suf?'\\p{L}*':'')+R,'gu');
+    rule(re,sev,'Yazım (TDK)','«'+w+'» → «'+c+'»',sev==='oneri'?'Güncel Türkçe Sözlük ve rehber yazımı: "'+c+'".':'TDK İmla Kılavuzuna göre doğru yazımı "'+c+'" şeklindedir.',REF.tdk,m=>{const s=m[0];const mm=new RegExp('^'+cap1(w),'u').exec(s);let fixd=c+s.slice(mm?mm[0].length:s.length);if(s[0]===up(s[0])&&s[0]!==low(s[0]))fixd=up(fixd[0])+fixd.slice(1);return fixd},{limit:10})}
+  // vs. ile kısaltma
+  // uzun cümle
+  let longS=0;for(const p of bodyP){const sents=p.text.split(/(?<=[.!?])\s+(?=\p{Lu})/u);let off=0;for(const s of sents){const st=p.text.indexOf(s,off);off=st+s.length;if(wc(s)>65){longS++;if(longS<=10)add({sev:'oneri',cat:'Anlatım',title:'Çok uzun cümle ('+wc(s)+' kelime)',msg:'Raporlarda yalın ve anlaşılır ifadeler kullanılmasına özen gösterilir. Bu cümlenin bölünmesi okunabilirliği artırır.',ref:REF.yazi,p:p.idx,ranges:[[st,st+s.length]]})}}}
+  // tekrar eden cümleler
+  const seen={};for(const p of bodyP){for(const s of p.text.split(/(?<=[.!?])\s+/)){const n=low(s).replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();if(wc(n)<14)continue;(seen[n]=seen[n]||[]).push(p.idx)}}
+  Object.entries(seen).filter(([k,v])=>v.length>1).slice(0,10).forEach(([k,v])=>add({sev:'uyari',cat:'Anlatım',title:'Aynı cümle '+v.length+' kez tekrarlanmış',msg:'Raporlarda tekrardan kaçınılmasına özen gösterilir. "'+k.slice(0,110)+'…"',ref:REF.yazi,p:v[1],paras:v}));
+  // noktalama ile bitmeyen paragraf
+  const noEnd=bodyP.filter(p=>p.text.trim().length>120&&!/[.:;!?)"”»…]\s*$/.test(p.text.trim()));
+  if(noEnd.length)add({sev:'oneri',cat:'Noktalama',title:'Noktalama ile bitmeyen paragraflar ('+noEnd.length+')',msg:'Bu paragraflar nokta veya uygun bir noktalama işaretiyle bitmiyor.',ref:REF.tdk,p:noEnd[0].idx,paras:noEnd.map(p=>p.idx)});
+  // parantez dengesi
+  const unb=bodyP.filter(p=>(p.text.match(/\(/g)||[]).length!==(p.text.match(/\)/g)||[]).length);
+  if(unb.length)add({sev:'oneri',cat:'Noktalama',title:'Açılan/kapanan parantez sayısı eşit değil ('+unb.length+')',msg:'Bu paragraflarda kapanmamış ya da fazladan parantez var (madde listeleri "a)" ise dikkate almayınız).',ref:REF.tdk,p:unb[0].idx,paras:unb.map(p=>p.idx)});
+
+  /* ---- 10. kısaltmalar ---- */
+  const AB={};const abRe=/(?<![\p{L}\p{N}.])(\p{Lu}{2,7}|\p{Lu}{1,3}-\p{Lu}{1,4})(?![\p{L}\p{N}])/gu;
+  const scanP=P.filter(p=>(p.region==='body'||p.region==='sig')&&p.text.trim()&&!(p.head&&p.head.level===1)&&!isUpperText(p.text));
+  for(const p of scanP){abRe.lastIndex=0;let m;while((m=abRe.exec(p.text))){const tok=m[1];if(ABBR_EXEMPT.has(tok)||/^[IVXLC]+$/.test(tok))continue;
+    const before=p.text.slice(Math.max(0,m.index-25),m.index),after=p.text.slice(m.index+tok.length,m.index+tok.length+25);
+    if(/\p{Lu}{2,}[\s.,&-]*$/u.test(before)&&!/\(\s*$/.test(before)||/^[\s.,&-]*\p{Lu}{3,}/u.test(after))continue; // büyük harfli unvan dizisi
+    const def=/\(\s*$/.test(before)&&/^\s*\)/.test(after);
+    const a=AB[tok]=AB[tok]||{uses:[],def:null};a.uses.push({p:p.idx,s:m.index,e:m.index+tok.length,def});
+    if(def&&!a.def){a.def={p:p.idx,s:m.index};const words=before.length?p.text.slice(0,m.index).replace(/\(\s*$/,'').trim().split(/\s+/):[];
+      for(let k=tok.length;k<=tok.length+4&&k<=words.length;k++){const ws=words.slice(-k);const ini=ws.filter(w=>!CONNECT.has(low(w))&&!/^\d/.test(w)&&!/^sayılı$/i.test(w)).map(w=>up(w.replace(/^[("'“]/,'')[0]||'')).join('');if(ini===tok.replace(/-/g,'')){a.long=ws.join(' ');break}}}}}
+  let abN=0;
+  for(const[tok,a]of Object.entries(AB)){const u0=a.uses[0];
+    if(!a.def&&a.uses.length===1&&/^\s+\p{Lu}\p{Ll}/u.test(P[u0.p].text.slice(u0.e,u0.e+4)))continue; // tek geçen unvan parçası
+    if(!a.def){if(abN++<20)add({sev:'uyari',cat:'Kısaltmalar',title:'Tanımlanmamış kısaltma: '+tok,msg:'"'+tok+'" kısaltması raporda '+a.uses.length+' kez geçiyor ancak hiçbir yerde açık hâli yazılıp parantez içinde tanımlanmamış. Kısaltma kullanılacaksa kelime veya ifadenin ilk yazımından sonra parantez içinde kısaltması yazılır, daha sonra kısaltma kullanılır. (Şirket unvanının parçası ise dikkate almayınız.)',fix:'İlk geçtiği yerde: "… açık hâli … ('+tok+')"',ref:REF.yazi,p:u0.p,ranges:[[u0.s,u0.e]]})}
+    else{const di=a.uses.findIndex(u=>u.def);if(di>0){const u=a.uses[0];add({sev:'uyari',cat:'Kısaltmalar',title:'Kısaltma tanımlanmadan önce kullanılmış: '+tok,msg:'"'+tok+'" kısaltması tanımlandığı yerden ('+ctxOf(a.def.p)+') önce '+di+' kez kullanılmış. Tanım, ifadenin raporda ilk geçtiği yerde yapılmalıdır.',ref:REF.yazi,p:u.p,ranges:[[u.s,u.e]]})}
+      const defs=a.uses.filter(u=>u.def);if(defs.length>1)add({sev:'oneri',cat:'Kısaltmalar',title:'Kısaltma birden fazla kez tanımlanmış: '+tok,msg:'"'+tok+'" kısaltması '+defs.length+' kez parantez içinde tanımlanmış. Tanım yalnızca ilk kullanımda yapılır.',ref:REF.yazi,p:defs[1].p,ranges:[[defs[1].s,defs[1].e]]});
+      if(a.long){const lw=a.long.split(/\s+/);const lst=lw.pop();const escR=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const lr=new RegExp(L+[...lw.map(escR),escR(lst.slice(0,Math.max(4,lst.length-3)))+'\\p{L}*'].join('\\s+')+R,'gu');let cnt=0,first=null;for(const p of scanP){if(p.idx<a.def.p)continue;lr.lastIndex=0;let m;while((m=lr.exec(p.text))){if(p.idx===a.def.p&&m.index<=a.def.s)continue;cnt++;if(!first)first={p:p.idx,s:m.index,e:m.index+m[0].length}}}
+        if(cnt>=2)add({sev:'oneri',cat:'Kısaltmalar',title:'Tanımlanan kısaltma yerine uzun hâl kullanılmış: '+tok,msg:'"'+a.long+' ('+tok+')" tanımından sonra uzun hâl '+cnt+' kez daha yazılmış. Tanımdan sonra kısaltma kullanılmalıdır (tekrardan kaçınma).',fix:tok,ref:REF.yazi,p:first.p,ranges:[[first.s,first.e]]})}}}
+  if(abN>20)add({sev:'bilgi',cat:'Kısaltmalar',title:'Tanımlanmamış kısaltma sayısı: '+abN,msg:'İlk 20 tanesi listelendi.',ref:REF.yazi});
+
+  /* ---- 11. kapak/ön kısım ---- */
+  if(firstHead>0){const fp=P.slice(0,firstHead).filter(p=>p.text.trim());if(fp.length>=3){const t=up(fp.map(p=>p.text).join(' '));
+    const miss=[];if(!/VERGİ DENETİM KURULU/.test(t))miss.push('Vergi Denetim Kurulu Başkanlığı / Daire Başkanlığı');if(!/RAPORU/.test(t))miss.push('raporun niteliğini belirten başlık');if(!/TARİH/.test(t))miss.push('rapor tarihi');if(!/SAYI/.test(t))miss.push('rapor sayısı');
+    if(miss.length)add({sev:'oneri',cat:'Şekil',title:'Kapakta asgari bilgiler eksik olabilir',msg:'Raporun kapak bölümünde asgari olarak bakanlık ve denetim biriminin adı, raporun niteliği, tarih ve sayısı, müfettişin adı-unvanı, görevlendirme yazısı, mükellef bilgileri, inceleme verileri ve uzlaşma talebi bilgisi yer alır. Görülmeyen: '+miss.join(', ')+'. (Kapak VDKBİS\'te oluşturuluyorsa dikkate almayınız.)',ref:REF.sekil,p:fp[0].idx})}}
+  else add({sev:'bilgi',cat:'Şekil',title:'Rapor kapağı belgede yok',msg:'Belge doğrudan rapor metniyle başlıyor. Kapak VDKBİS "rapor işlemleri – yeni rapor oluştur" menüsünde üretiliyorsa sorun yoktur; kapak verilerini sistemde eksiksiz doldurunuz.',ref:REF.sekil});
+  const sigCnt=[...sig].filter(i=>/Müfettiş/u.test(P[i].text)).length;
+  if(sigCnt>=2)add({sev:'bilgi',cat:'Şekil',title:'Birden fazla Vergi Müfettişi',msg:'Raporda '+sigCnt+' isim-unvan satırı var. Müfettişlerin adı soyadı ile unvanı sonuç kısmından sonra yan yana, en kıdemli en solda olacak şekilde yazılır; VDKBİS "raporu düzenleyenler" bölümüne de tümü girilir.',ref:REF.yazi});
+
+  // seviye filtresi
+  let out=F;if(opt.lvl==='main')out=F.filter(f=>f.sev==='hata'||f.sev==='uyari');
+  out.forEach(f=>{if(f.p!=null&&!f.loc)f.loc=ctxOf(f.p);if(f.ranges&&!f.sn&&f.p!=null){f.sn=P[f.p].text.slice(f.ranges[0][0],f.ranges[0][1])}});
+  return{F:out,type,autoType,muk,docFont,expSz,heads,structView,L1n,stats:{paras:P.length,words:wc(allText),tables:D.tables.length,heads:heads.length,footnotes:D.footnotes.length}};
+}
+function titleCase(t){return t.split(/(\s+)/).map((w,i)=>{if(/^\s+$/.test(w))return w;const c=w.replace(/^[("'“‘\[]+/,'');const pre=w.slice(0,w.length-c.length);if(i>0&&CONNECT.has(low(c)))return pre+low(c);if(c.length>1&&c===up(c)&&c.length<=5&&!/^(VE|İLE)$/.test(c))return w;return pre+up(c[0]||'')+low(c.slice(1))}).join('')}
+function sentenceCase(t){const l=low(t);let done=false;return l.replace(/\p{L}/u,c=>{done=true;return up(c)})}
+
+/* ---------------- KONTROL LİSTESİ ---------------- */
+function checklist(type,muk,text){
+  const g=[];const has=re=>re.test(text);
+  g.push(['Kapak ve sistem verileri',[
+    ['Kapakta Bakanlık/VDK Başkanlığı/Daire Başkanlığı, rapor türü, tarih-sayı, müfettişin adı-unvanı, görevlendirme yazısı yer alıyor','Rehber 2.1.2'],
+    ['Kapakta tarha yetkili vergi dairesi seçildi (KDV iadesinde ana vergi dairesinden farklı olabilir)','Rehber 2.1.2 ve 2.1.6.4'],
+    ['İnceleme verileri her dönem için ayrı sütunda; "bulunan matrah farkı", "bulunan vergi farkı" ve "tarhı istenen vergi" satırları doğru dolduruldu','Rehber 2.1.6.4'],
+    ['Usulsüzlük/özel usulsüzlük cezaları ait olduğu dönemin (belirsizse son dönemin) sütununa yazıldı','Rehber 2.1.6.4'],
+    ['Yalnız sonraki dönem düzeltmesi içeren raporda kapsam "sınırlı" seçildi','Rehber 2.1.6.4'],
+    ['Tarhiyat öncesi uzlaşma bilgisi doğru: talep yok → "yok"; talep var ve uzlaşma kapsamında → "var"; 3 kat VZC ve eleştirisiz sonuç → "kapsam dışı"','Rehber 2.1.6.5'],
+    ['Eleştiri kodları matrah ve vergi farkları itibarıyla dağıtıldı','Rehber 2.1.6.6'],
+    ['Rapor sıra numarası takvim yılı itibarıyla doğru (ekipte en kıdemlinin numarası)','Rehber 2.1.5']]]);
+  g.push(['Ekler ve tutanaklar',[
+    ['Her ek sayfasının sağ üst köşesinde ek no ve sayfa bilgisi var (Ek: 2, Sayfa 1/14)','Rehber 2.1.2'],
+    ['Nezdinde inceleme yapılan dışındaki kişilerle imzalanan tutanak/yazılarda mahremiyet bilgileri kapatıldı ya da dosyada saklandığı belirtildi','Rehber 2.1.2'],
+    ['Ekler pdf, her biri 15 MB\'ı aşmıyor; tarih-sayı ve ek adları açık yazıldı','Rehber 2.1.6.7'],
+    ['Mali tablolar tutanağa ek yapıldı, tutanakta yalnız özeti var','Rehber 2.1.3.1'],
+    ['Tutanaklarda beyanlar "mükellef (kurum) temsilcisiyle müştereken tespit edilmiştir" şeklinde','Rehber 2.1.3.1'],
+    ['Tutanaklar türüne göre adlandırıldı (Vergi İnceleme, Karşıt Tespit, İfade Tutanağı…)','Rehber 2.1.3.1'],
+    ['Bildirilen faaliyet dışındaki faaliyetlere mükellef ifadesiyle tutanakta ve raporda yer verildi','Rehber 2.1.3.1'],
+    ['CD/DVD içeriği fiziki olarak ayrıca gönderilecek','Rehber 2.1.2']]]);
+  g.push(['İmza, mühür, gizlilik',[
+    ['EBYS dışında imzalanacaksa: sol alt köşe mavi mühür, son sayfa hariç paraf; son sayfada isim üstü mühür + imza','Rehber 2.1.2 ve 2.1.3.3'],
+    ['Gizlilik derecesi verildi','Rehber 2.1.3.4'],
+    ['Kâğıt ortamında nüsha sayısı gideceği makam/kişi sayısınca','Rehber 2.1.3.3'],
+    ['VDK amblemi yalnızca kapakta','Rehber 2.1.3.1']]]);
+  const rs=[];
+  rs.push(['Raporlar vergi türü ve dönem itibarıyla ayrı ayrı; birden fazla yılda sıra: VTR → yıl bazında KV, KGV, KDV, Stopaj → en son VSR','Rehber 2.1.3.1 ve 2.1.4']);
+  rs.push(['Devreden KDV/zarar düzeltmelerinde rapor yalnızca tarhiyatın oluştuğu dönem için düzenlendi; ara dönem düzeltmeleri o raporda gösterildi','Rehber 2.1.4']);
+  rs.push(['VTR işlemden kaldırılıp yeniden düzenlendiyse bağlı VSR ve diğer raporlar da yeniden girildi','Rehber 2.1.3.1']);
+  if(type==='VIR'||type==='IADE'){rs.push(['Önceki incelemelerde tespit edilen beyanlar esas alınarak fark hesaplandı; dava/terkin kararları belirtildi','Rehber 2.1.5.1.1 (4.3)']);rs.push(['Matrah farkının takdir edilmiş sayıldığı ve aynı maddeye dayanılarak tarh edilmesi gerektiği yazıldı','Rehber 2.1.5.1.1 (4.3)']);rs.push(['Başka kurumu ilgilendiren durum varsa ayrı GÖR/yazı düzenleneceği belirtildi','Rehber 2.1.5.1.1 (5)']);rs.push(['Çalışma planındaki tutarları aşan farklarda dava hâlinde dinlenme talebi ve vergi mahkemesine bildirim yazıldı','Rehber 2.1.5.1.1 (5)']);rs.push(['Birden fazla vergi dairesinde mükellefiyet varsa raporun bir örneğinin diğer daireye gönderileceği belirtildi','Rehber 2.1.5.1.1 (5)'])}
+  if(type==='IADE'){rs.push(['İade talep dilekçesi, nakden/mahsuben bilgisi, teminat/YMM raporu ve düzeltme fişi bilgileri yer aldı','Rehber 2.1.5.1.3']);rs.push(['Talep edilenden yüksek iade edilebilir tutar varsa arta kalanın da iade edilebileceği belirtildi','Rehber 2.1.5.1.3']);rs.push(['YMM sorumluluğu varsa sorumluluk raporu düzenleneceği belirtildi','Rehber 2.1.5.1.3'])}
+  if(type==='VTR'){rs.push(['Karşıt tespitler kullanılan fatura tutarının en az %80\'ini kapsıyor; satış yapılanlardan her yıl en yüksek tutarlı en az 5 mükellef; en az biri defter-belge üzerinden','Rehber 2.1.5.2.2']);rs.push(['Yalnız defter-belge ibraz edilmedi gerekçesiyle sonuçlandırılmadı; sahte belge düzenleme yönünden detaylı inceleme yapıldı','Rehber 2.1.5.2.2']);rs.push(['Kısmen sahte belgede oran belirtilmeden hangi belgelerin sahte olduğu açıkça ortaya kondu','Rehber 2.1.5.2.3']);rs.push(['Özel esaslar tablosu ve gerekirse VUK 153/A bilgi formu imzalı-mühürlü olarak ek yapıldı','Rehber 2.1.3.1'])}
+  if(type==='VSR'){rs.push(['Suçun kanuni, maddi ve manevi unsurları ayrı ayrı ortaya kondu','Rehber 2.1.5.3']);rs.push(['Pişmanlık, ölüm, dava zamanaşımı hâllerinden biri yok','Rehber 2.1.5.3']);rs.push(['Delil niteliğindeki defter-belgeler kapalı zarfla eklendi; fotokopilere "aslı gibidir" kaşesi basıldı','Rehber 2.1.5.3'])}
+  if(type==='GOR'){rs.push(['Disiplin ve mali sorumluluk raporları ayrı ayrı düzenlendi; disiplin raporunda ceza önerisi yok','Rehber 2.1.5.4.1']);rs.push(['Fiil ile vergi ziyaı arasındaki illiyet bağı somut delillerle kuruldu','Rehber 2.1.5.4.1'])}
+  if(type==='KABUL')rs.push(['MBR risk analizinde tespit edilen hususların tamamına raporda yer verildi','Rehber 2.1.5.1.2']);
+  g.push(['Rapora özgü hususlar ('+(STRUCT[type]?STRUCT[type].ad:type)+')',rs]);
+  const ex=[];
+  if(has(/randıman/iu))ex.push(['Randıman hesaplamasında kullanılan yöntem, girdi-çıktı kalemleri, fire/verim oranlarının dayanağı (teknik rapor, bilirkişi, sektör verisi) açıklandı','Randıman Analizi Rehberi']);
+  if(has(/fiili envanter|sayım/iu))ex.push(['Fiili envanter tutanağı tarih/saat, sayım yeri, katılanlar ve imzalar yönünden eksiksiz; kaydi envanterle karşılaştırması rapora alındı','Fiili Envanter Rehberi']);
+  if(has(/kaydi envanter/iu))ex.push(['Kaydi envanter (dönem başı + alış − satış = dönem sonu) tablosu ve fark hesabı açıkça gösterildi','Randıman Analizi / Fiili Envanter Rehberi']);
+  if(has(/hesap kullandırma|kara ?para|aklama|şüpheli işlem/iu))ex.push(['Banka hesap hareketlerinin analizi, para akışı ve tipoloji göstergeleri delilleriyle rapora alındı; MASAK bildirimi gerekip gerekmediği değerlendirildi','Karapara Aklama Tipoloji Rehberi']);
+  ex.push(['İncelemeye hazırlık aşamasında belirlenen risk konularının tamamı raporda karşılık buldu','İncelemeye Hazırlık Dosyası Rehberi']);
+  g.push(['Diğer rehberler',ex]);
+  return g;
+}
+
+/* ---------------- ARAYÜZ ---------------- */
+let STATE=null;
+const docKey=()=>STATE?'rdk:'+STATE.fileKey:'rdk:x';
+$('#btnPick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)run(f)};
+const dz=$('#drop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)run(f)});
+$('#btnNew').onclick=()=>{$('#result').classList.add('hidden');$('#upload').classList.remove('hidden');$('#btnNew').classList.add('hidden');$('#btnExport').classList.add('hidden');$('#file').value='';closeSheet();window.scrollTo(0,0)};
+$('#btnExport').onclick=()=>exportReport();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function showTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['ozet','bulgu','doc','bas','kl'].forEach(x=>$('#p-'+x).classList.toggle('hidden',x!==t));if(t==='doc'&&!$('#docv').dataset.done)renderDoc()}
+
+async function run(file){
+  $('#upErr').classList.add('hidden');$('#upBusy').classList.remove('hidden');
+  try{
+    if(!/\.docx$/i.test(file.name))throw new Error('Lütfen Word (.docx) dosyası seçiniz. ('+file.name+')');
+    const buf=await file.arrayBuffer();const D=await parseDocx(buf);
+    const opt={type:$('#optType').value,muk:$('#optMuk').value,lvl:$('#optLvl').value};
+    const A=analyze(D,opt);
+    STATE={D,A,file:file.name,fileKey:file.name+'|'+file.size,opt};window.__RDK=STATE;
+    STATE.dis=new Set(store.get(docKey()+':dis',[]));
+    $('#docv').innerHTML='';delete $('#docv').dataset.done;
+    renderAll();
+    $('#upload').classList.add('hidden');$('#result').classList.remove('hidden');$('#btnNew').classList.remove('hidden');$('#btnExport').classList.remove('hidden');showTab('ozet');window.scrollTo(0,0);
+  }catch(err){console.error(err);const e=$('#upErr');e.textContent='Rapor okunamadı: '+(err.message||err);e.classList.remove('hidden')}
+  finally{$('#upBusy').classList.add('hidden')}
+}
+const fkey=f=>f.cat+'|'+f.title+'|'+(f.p??'')+'|'+(f.sn||'');
+const active=()=>STATE.A.F.filter(f=>!STATE.dis.has(fkey(f)));
+function counts(list){const c={hata:0,uyari:0,oneri:0,bilgi:0};list.forEach(f=>c[f.sev]++);return c}
+function renderAll(){renderSummary();renderFindings();renderOutline();renderChecklist();$('#nB').textContent=active().filter(f=>f.sev!=='bilgi').length}
+
+function verdict(){const c=counts(active());const score=Math.max(0,Math.round(100-c.hata*6-c.uyari*2-c.oneri*0.5));
+  if(c.hata)return{c,score,cls:'red',txt:'DÜZELTME\nİSTENİR'};if(c.uyari)return{c,score,cls:'amber',txt:'ŞARTLI\nUYGUN'};return{c,score,cls:'green',txt:'UYGUN\nGÖRÜLMÜŞTÜR'}}
+function renderSummary(){const{A,file}=STATE;const v=verdict(),c=v.c;
+  const cats={};active().forEach(f=>{const x=cats[f.cat]=cats[f.cat]||{hata:0,uyari:0,oneri:0,bilgi:0};x[f.sev]++});
+  const tn=STRUCT[A.type]?STRUCT[A.type].ad:A.type;
+  const top=active().filter(f=>f.sev==='hata').slice(0,6);
+  $('#p-ozet').innerHTML=`
+  <div class="card"><div class="verdict">
+    <div class="stamp ${v.cls}"><b>${v.txt.replace('\n','<br>')}</b><div class="sc">${v.score}</div><small>/100</small></div>
+    <div class="kpis">
+      <div class="kpi hata"><div class="v">${c.hata}</div><div class="l">Hata — düzeltilmeli</div></div>
+      <div class="kpi uyari"><div class="v">${c.uyari}</div><div class="l">Uyarı — gözden geçirin</div></div>
+      <div class="kpi oneri"><div class="v">${c.oneri}</div><div class="l">Öneri — iyileştirme</div></div>
+      <div class="kpi bilgi"><div class="v">${c.bilgi}</div><div class="l">Bilgi</div></div>
+    </div></div>
+    <div class="meta">
+      <div><span>Dosya:</span> ${esc(file)}</div>
+      <div><span>Rapor türü:</span> ${esc(tn)} ${STATE.opt.type==='auto'?'<em class="note">(otomatik)</em>':''}</div>
+      <div><span>Mükellef:</span> ${A.muk==='KV'?'Kurum — "Mükellef Kurum", "hesap dönemi"':A.muk==='GV'?'Gerçek kişi — "Mükellef", "takvim yılı"':'Tespit edilemedi (seçerek tekrar değerlendirin)'}</div>
+      <div><span>Yazı tipi:</span> ${esc(A.docFont)} · beklenen ${A.expSz} punto</div>
+      <div><span>Kapsam:</span> ${A.stats.paras} paragraf · ${A.stats.words.toLocaleString('tr-TR')} kelime · ${A.stats.tables} tablo · ${A.stats.heads} başlık</div>
+    </div></div>
+  ${top.length?`<div class="card"><h3 style="margin-top:0">Komisyonun öncelikli düzeltme talepleri</h3><div class="flist">${top.map(fItem).join('')}</div></div>`:''}
+  <div class="card"><h3 style="margin-top:0">Konulara göre dağılım</h3><div class="catgrid">${Object.entries(cats).sort((a,b)=>(b[1].hata*100+b[1].uyari*10+b[1].oneri)-(a[1].hata*100+a[1].uyari*10+a[1].oneri)).map(([k,x])=>`<button class="catrow" data-cat="${esc(k)}"><span>${esc(k)}</span><span class="dots">${SEVS.filter(s=>x[s]).map(s=>`<span class="dot ${s}">${x[s]}</span>`).join('')}</span></button>`).join('')||'<p>Bulgu yok.</p>'}</div>
+  <p class="note">Komisyon kararı: hata varsa "Düzeltme istenir", yalnızca uyarı varsa "Şartlı uygun". Puan: 100 − 6×hata − 2×uyarı − 0,5×öneri. Otomatik denetim içerik ve hesap doğruluğunun yerine geçmez; "Kontrol Listesi" sekmesindeki elle doğrulanacak hususları da tamamlayınız.</p></div>`;
+  $('#p-ozet').querySelectorAll('.catrow').forEach(b=>b.onclick=()=>{FIL.cat=b.dataset.cat;renderFindings();showTab('bulgu')});
+  bindItems($('#p-ozet'));
+}
+const FIL={sev:new Set(['hata','uyari','oneri','bilgi']),cat:null,showDis:false};
+function fItem(f){const dis=STATE.dis.has(fkey(f));return`<button class="fi ${f.sev} ${dis?'dis':''}" data-id="${f.id}"><span class="sev sevtag ${f.sev}">${SEVN[f.sev]}</span><span style="flex:1;min-width:0"><div class="t">${esc(f.title)}</div><div class="d">${esc(f.msg.length>220?f.msg.slice(0,220)+'…':f.msg)}</div>${f.sn?`<div class="loc">Metin: <q>${esc(f.sn.slice(0,90))}</q></div>`:''}${f.loc?`<div class="loc">Konum: ${esc(f.loc)}${f.p!=null?' · ¶'+(f.p+1):''}${f.paras&&f.paras.length>1?' · '+f.paras.length+' yer':''}</div>`:''}</span></button>`}
+function bindItems(root){root.querySelectorAll('.fi').forEach(b=>b.onclick=()=>{const f=STATE.A.F.find(x=>x.id==b.dataset.id);if(f.p!=null){showTab('doc');setTimeout(()=>{goPara(f.p);openSheet([f])},60)}else openSheet([f])})}
+function renderFindings(){const all=STATE.A.F;const c=counts(active());
+  $('#fSev').innerHTML=SEVS.map(s=>`<button class="chip ${FIL.sev.has(s)?'on':''}" data-s="${s}">${SEVN[s]} (${c[s]})</button>`).join('')+`<button class="chip ${FIL.showDis?'on':''}" data-d="1">Yok sayılanları göster</button>`;
+  const cats=[...new Set(all.map(f=>f.cat))];
+  $('#fCat').innerHTML=`<button class="chip ${!FIL.cat?'on':''}" data-c="">Tüm konular</button>`+cats.map(k=>`<button class="chip ${FIL.cat===k?'on':''}" data-c="${esc(k)}">${esc(k)}</button>`).join('');
+  $('#fSev').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=b.dataset.s;FIL.sev.has(s)?FIL.sev.delete(s):FIL.sev.add(s);renderFindings()});
+  $('#fSev').querySelector('[data-d]').onclick=()=>{FIL.showDis=!FIL.showDis;renderFindings()};
+  $('#fCat').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{FIL.cat=b.dataset.c||null;renderFindings()});
+  const order={hata:0,uyari:1,oneri:2,bilgi:3};
+  const list=all.filter(f=>FIL.sev.has(f.sev)&&(!FIL.cat||f.cat===FIL.cat)&&(FIL.showDis||!STATE.dis.has(fkey(f)))).sort((a,b)=>order[a.sev]-order[b.sev]||((a.p??-1)-(b.p??-1)));
+  $('#flist').innerHTML=list.map(fItem).join('')||'<div class="card">Bu filtreye uyan bulgu yok. 👏</div>';bindItems($('#flist'))}
+
+/* belge görünümü */
+function renderDoc(){const{D,A}=STATE;const P=D.paras;const byP={};
+  for(const f of active()){const ps=f.paras&&f.paras.length?f.paras:(f.p!=null?[f.p]:[]);ps.forEach(i=>{(byP[i]=byP[i]||[]).push(f)})}
+  const order={hata:0,uyari:1,oneri:2,bilgi:3};const worst=fs=>fs.slice().sort((a,b)=>order[a.sev]-order[b.sev])[0].sev;
+  const paraHTML=p=>{const fs=byP[p.idx]||[];const marks=[];fs.forEach(f=>{if(f.ranges&&f.p===p.idx)f.ranges.forEach(r=>marks.push({s:r[0],e:r[1],f}))});
+    const cuts=new Set([0,p.text.length]);p.runs.forEach(r=>{cuts.add(r.s);cuts.add(r.e)});marks.forEach(m=>{cuts.add(Math.max(0,m.s));cuts.add(Math.min(p.text.length,m.e))});
+    const cs=[...cuts].sort((a,b)=>a-b);let h='';
+    for(let k=0;k<cs.length-1;k++){const s=cs[k],e=cs[k+1];if(e<=s)continue;const r=p.runs.find(x=>x.s<=s&&x.e>=e)||{};let t=esc(p.text.slice(s,e));
+      let st='';if(r.b)st+='font-weight:700;';if(r.i)st+='font-style:italic;';if(r.u)st+='text-decoration:underline;';if(r.caps)st+='text-transform:uppercase;';if(r.va==='superscript')st+='vertical-align:super;font-size:70%;';if(r.hl)st+='background:#fff3a0;';
+      if(st)t=`<span style="${st}">${t}</span>`;const ms=marks.filter(m=>m.s<=s&&m.e>=e);
+      if(ms.length){const sv=worst(ms.map(m=>m.f));t=`<mark class="${sv}" data-f="${ms.map(m=>m.f.id).join(',')}">${t}</mark>`}h+=t}
+    const jc=p.pp.jc;const cls=['pp',/^(both|distribute)$/.test(jc||'')?'just':jc==='center'?'center':/^(right|end)$/.test(jc||'')?'right':''];
+    const pf=fs.filter(f=>!(f.ranges&&f.p===p.idx));if(fs.length)cls.push('flag',worst(fs));
+    const ind=(p.pp.first||0)>0?`text-indent:${Math.min(p.pp.first/20,60)}px;`:'';const lft=(p.pp.left||0)>0?`padding-left:${Math.min(p.pp.left/20,120)}px;`:'';
+    const lab=p.label?`<span style="font-weight:${p.runs[0]&&p.runs[0].b?700:400}">${esc(p.label)} </span>`:'';
+    return`<div class="${cls.join(' ')}" id="pp${p.idx}" style="${ind}${lft}"><span class="pnum">${p.idx+1}</span>${lab}${h||'&nbsp;'}${pf.length?`<span class="badge ${worst(pf)}" data-f="${pf.map(f=>f.id).join(',')}">${pf.length}</span>`:''}</div>`};
+  let html='',reg='';const done=new Set();
+  for(const p of P){
+    if(p.region!==reg&&p.table==null){reg=p.region;html+=`<div class="region">${{front:'Kapak / ön kısım',body:'Rapor metni',sig:'İsim – unvan',ek:'Ek dizini / ekler'}[reg]}</div>`}
+    if(p.table!=null){const t=D.tables[p.top];if(done.has(t.id))continue;done.add(t.id);
+      html+='<table class="dtable">'+t.rows.map(row=>'<tr>'+row.map(c=>'<td>'+P.slice(c.s,c.e).map(paraHTML).join('')+'</td>').join('')+'</tr>').join('')+'</table>';continue}
+    html+=paraHTML(p)}
+  const gl=active().filter(f=>f.p==null);
+  if(gl.length)html=`<div class="pp flag ${worst(gl)}" style="font-family:-apple-system,sans-serif;font-size:14px">Belge geneline ilişkin ${gl.length} bulgu var (sayfa yapısı, numara vb.).<span class="badge ${worst(gl)}" data-f="${gl.map(f=>f.id).join(',')}">${gl.length}</span></div>`+html;
+  const v=$('#docv');v.innerHTML=html;v.dataset.done='1';
+  v.querySelectorAll('[data-f]').forEach(el=>el.onclick=e=>{e.stopPropagation();const ids=el.dataset.f.split(',').map(Number);openSheet(STATE.A.F.filter(f=>ids.includes(f.id)))});
+}
+function goPara(i){const el=document.getElementById('pp'+i);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+
+/* açıklama kutusu */
+let SH={list:[],i:0};
+function openSheet(list){SH={list,i:0};drawSheet();$('#sheet').classList.add('open');$('#scrim').classList.remove('hidden')}
+function closeSheet(){$('#sheet').classList.remove('open');$('#scrim').classList.add('hidden')}
+$('#scrim').onclick=closeSheet;
+function drawSheet(){const f=SH.list[SH.i];if(!f)return;const dis=STATE.dis.has(fkey(f));
+  $('#sheet').innerHTML=`<div class="grab"></div>
+   ${SH.list.length>1?`<div class="multi">${SH.list.map((x,k)=>`<button class="chip ${k===SH.i?'on':''}" data-k="${k}">${k+1}. ${SEVN[x.sev]}</button>`).join('')}</div>`:''}
+   <span class="sev sevtag ${f.sev}" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px">${SEVN[f.sev]} · ${esc(f.cat)}</span>
+   <h3>${esc(f.title)}</h3>
+   ${f.loc?`<div class="note">Konum: ${esc(f.loc)}${f.p!=null?' · paragraf '+(f.p+1):''}</div>`:''}
+   ${f.sn?`<div class="row"><div class="lbl">Raporunuzda</div><div class="box">«${esc(f.sn)}»</div></div>`:''}
+   <div class="row"><div class="lbl">Komisyonun açıklaması</div><div>${esc(f.msg)}</div></div>
+   ${f.fix?`<div class="row"><div class="lbl">Yapılması gereken / doğrusu</div><div class="box fix">${esc(f.fix)}</div></div>`:''}
+   ${f.paras&&f.paras.length>1?`<div class="row"><div class="lbl">Tüm yerler (${f.paras.length})</div><div class="multi">${f.paras.slice(0,60).map(i=>`<button class="chip" data-go="${i}">¶${i+1}</button>`).join('')}</div></div>`:''}
+   <div class="row"><div class="lbl">Dayanak</div><div class="box ref">${esc(f.ref||'')}</div></div>
+   <div class="acts">
+     ${f.p!=null?`<button class="btn" id="shGo">Raporda göster</button>`:''}
+     <button class="btn" id="shDis">${dis?'Yok saymayı geri al':'Yok say (uygun)'}</button>
+     ${SH.list.length>1&&SH.i<SH.list.length-1?'<button class="btn" id="shNx">Sonraki ›</button>':''}
+     <button class="btn pri" id="shCl">Kapat</button>
+   </div>`;
+  const s=$('#sheet');s.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{SH.i=+b.dataset.k;drawSheet()});
+  s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if($('#p-doc').classList.contains('hidden'))showTab('doc');goPara(+b.dataset.go)});
+  if($('#shGo'))$('#shGo').onclick=()=>{if($('#p-doc').classList.contains('hidden'))showTab('doc');goPara(f.p)};
+  $('#shDis').onclick=()=>{const k=fkey(f);STATE.dis.has(k)?STATE.dis.delete(k):STATE.dis.add(k);store.set(docKey()+':dis',[...STATE.dis]);renderAll();$('#docv').innerHTML='';delete $('#docv').dataset.done;if(!$('#p-doc').classList.contains('hidden'))renderDoc();drawSheet()};
+  if($('#shNx'))$('#shNx').onclick=()=>{SH.i++;drawSheet()};$('#shCl').onclick=closeSheet}
+
+/* başlıklar ve yapı */
+function renderOutline(){const{A,D}=STATE;const ST=STRUCT[A.type];const byP={};active().forEach(f=>{if(f.p!=null&&D.paras[f.p].head)(byP[f.p]=byP[f.p]||[]).push(f)});
+  $('#p-bas').innerHTML=`<div class="card"><h3 style="margin-top:0">Bölüm yapısı — ${esc(ST?ST.ad:'')}</h3>
+   <div class="struct">${A.structView.map(s=>`<div class="sbox ${!s.found?'miss':!s.order?'ord':'ok'}">${s.no}. ${esc(s.name)} ${!s.found?'✗ yok':!s.order?'⚠ sıra':'✓'}</div>`).join('')}</div>
+   <p class="note">Rehberdeki başlık kuralı: bölüm başlıkları TAMAMEN BÜYÜK, bir alt başlıklar Her Kelimenin İlk Harfi Büyük, ikinci ve sonraki alt başlıklar yalnızca ilk kelimenin ilk harfi büyük; tüm başlık kelimeleri koyu. Numaralandırma: 1 – 2 – 2.1 – 2.2 – 2.2.1 – 3.</p></div>
+   <div class="card"><h3 style="margin-top:0">Başlık ağacı (${A.heads.length})</h3><ul class="ol">${A.heads.map(h=>{const fs=byP[h.idx]||[];const w=fs.length?fs.map(f=>f.sev).sort((a,b)=>SEVS.indexOf(a)-SEVS.indexOf(b))[0]:null;
+     return`<li class="l${Math.min(h.head.level,4)}" data-p="${h.idx}"><span class="num">${esc(h.head.num||'—')}</span><span style="font-weight:${h.head.br>.9?700:400}">${esc(h.head.title)}</span><span class="st">${w?`<span class="dot ${w}">${fs.length} bulgu</span>`:'<span class="dot" style="background:var(--ok-bg);color:var(--ok)">✓</span>'}</span></li>`}).join('')||'<li>Numaralı başlık bulunamadı.</li>'}</ul></div>`;
+  $('#p-bas').querySelectorAll('li[data-p]').forEach(li=>li.onclick=()=>{const i=+li.dataset.p;const fs=byP[i];showTab('doc');setTimeout(()=>{goPara(i);if(fs)openSheet(fs)},60)})}
+
+/* kontrol listesi */
+function renderChecklist(){const{A,D}=STATE;const groups=checklist(A.type,A.muk,D.paras.map(p=>p.text).join('\n'));const key=docKey()+':cl';const done=new Set(store.get(key,[]));let total=0,ok=0;
+  $('#p-kl').innerHTML=`<div class="card cl"><p class="note" style="margin-top:0">Bu hususlar Word dosyasından otomatik doğrulanamaz; raporu kapatmadan önce tek tek işaretleyiniz. İşaretler bu cihazda saklanır.</p>${groups.map(([g,items],gi)=>`<h3>${esc(g)}</h3>`+items.map(([t,r],ii)=>{const k=gi+'.'+ii;total++;const d=done.has(k);if(d)ok++;return`<label class="${d?'done':''}"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span>${esc(t)}<small>${esc(r)}</small></span></label>`}).join('')).join('')}</div>`;
+  $('#nK').textContent=(total-ok);
+  $('#p-kl').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?done.add(i.dataset.k):done.delete(i.dataset.k);store.set(key,[...done]);i.closest('label').classList.toggle('done',i.checked);$('#nK').textContent=total-done.size})}
+
+/* değerlendirme tutanağı (indirilebilir) */
+function exportReport(){const{A,file}=STATE;const v=verdict();const list=active().slice().sort((a,b)=>SEVS.indexOf(a.sev)-SEVS.indexOf(b.sev)||((a.p??-1)-(b.p??-1)));const d=new Date();
+  const html=`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Rapor Değerlendirme Tutanağı</title><style>body{font-family:"Times New Roman",serif;font-size:12pt;margin:2cm;color:#000}h1{font-size:14pt;text-align:center;margin:0}h2{font-size:12pt;text-align:center;font-weight:normal;margin:4px 0 18px}table{border-collapse:collapse;width:100%;font-size:10.5pt}td,th{border:1px solid #444;padding:4px 6px;vertical-align:top;text-align:left}th{background:#eee}.k{display:flex;gap:20px;margin:10px 0 16px}.h{color:#b00}.u{color:#a60}.o{color:#036}</style></head><body>
+  <h1>RAPOR DEĞERLENDİRME TUTANAĞI</h1><h2>(Raporlama Rehberi esaslı otomatik ön değerlendirme)</h2>
+  <p><b>Rapor:</b> ${esc(file)}<br><b>Rapor türü:</b> ${esc(STRUCT[A.type]?STRUCT[A.type].ad:A.type)}<br><b>Değerlendirme tarihi:</b> ${d.toLocaleDateString('tr-TR')} ${d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}<br><b>Karar:</b> ${v.txt.replace('\n',' ')} (puan ${v.score}/100)</p>
+  <div class="k"><span class="h">Hata: ${v.c.hata}</span><span class="u">Uyarı: ${v.c.uyari}</span><span class="o">Öneri: ${v.c.oneri}</span><span>Bilgi: ${v.c.bilgi}</span></div>
+  <table><tr><th>No</th><th>Önem</th><th>Konu</th><th>Konum</th><th>Tespit</th><th>Yapılması gereken</th></tr>${list.map((f,i)=>`<tr><td>${i+1}</td><td>${SEVN[f.sev]}</td><td>${esc(f.cat)}</td><td>${esc(f.loc||'Belge geneli')}${f.p!=null?' (¶'+(f.p+1)+')':''}</td><td><b>${esc(f.title)}</b>${f.sn?'<br>«'+esc(f.sn.slice(0,120))+'»':''}<br>${esc(f.msg)}<br><i>${esc(f.ref||'')}</i></td><td>${esc(f.fix||'—')}</td></tr>`).join('')}</table>
+  <p style="font-size:10pt;margin-top:16px">Bu tutanak otomatik ön değerlendirmedir; içerik, hesap ve hukuki değerlendirmenin doğruluğu müfettişin sorumluluğundadır.</p></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='Degerlendirme_Tutanagi_'+file.replace(/\.docx$/i,'')+'.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* çevrimdışı kurulum (PWA) */
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
